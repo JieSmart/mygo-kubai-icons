@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/JieSmart/mygo-kubai-icons/all"
 	"github.com/egoist/mygo/ui"
-	"github.com/yldm-tech/mygo-kubai-icons/all"
 )
 
 // TestEachStyleBrowsesItsOwnIcons checks that switching the style shows that style's icons and

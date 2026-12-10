@@ -3,8 +3,8 @@ package main
 import (
 	"strings"
 
+	"github.com/JieSmart/mygo-kubai-icons/all"
 	"github.com/egoist/mygo/ui"
-	"github.com/yldm-tech/mygo-kubai-icons/all"
 )
 
 // detail shows the chosen icon: large, its names, the Go code that shows it as the toolbar sets

@@ -26,7 +26,7 @@ metadata:
 ## 装
 
 ```sh
-go get github.com/yldm-tech/mygo-kubai-icons@latest
+go get github.com/JieSmart/mygo-kubai-icons@latest
 ```
 
 要求 Go 1.27.3 和 MyGo v0.11.1 以上，与 `go.mod` 一致。图标数据生成自 kubai-icons 0.23.1。
@@ -66,7 +66,7 @@ for _, e := range all.Browse(all.LineStyle) {
 ```go
 import (
     "github.com/egoist/mygo/ui"
-    "github.com/yldm-tech/mygo-kubai-icons/kubai"
+    "github.com/JieSmart/mygo-kubai-icons/kubai"
 )
 
 func sidebar(c *ui.Context) {
@@ -127,7 +127,7 @@ go build ./...
 go test ./...
 ```
 
-想实际看效果：`go run github.com/yldm-tech/mygo-kubai-icons/examples/gallery@latest`，可切三套风格、配色、尺寸、线宽和变体。
+想实际看效果：`go run github.com/JieSmart/mygo-kubai-icons/examples/gallery@latest`，可切三套风格、配色、尺寸、线宽和变体。
 
 ## 维护（改图标本身，不是取用）
 

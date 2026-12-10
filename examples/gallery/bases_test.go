@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/JieSmart/mygo-kubai-icons/all"
 	"github.com/egoist/mygo/ui"
-	"github.com/yldm-tech/mygo-kubai-icons/all"
 )
 
 // TestStartsOnBases checks that the grid starts on every base icon and nothing else.

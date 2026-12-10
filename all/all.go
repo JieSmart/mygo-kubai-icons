@@ -10,9 +10,9 @@
 package all
 
 import (
-	"github.com/yldm-tech/mygo-kubai-icons/duotone"
-	"github.com/yldm-tech/mygo-kubai-icons/kubai"
-	"github.com/yldm-tech/mygo-kubai-icons/line"
+	"github.com/JieSmart/mygo-kubai-icons/duotone"
+	"github.com/JieSmart/mygo-kubai-icons/kubai"
+	"github.com/JieSmart/mygo-kubai-icons/line"
 )
 
 // Style is one of the three looks the icons come in.

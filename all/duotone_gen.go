@@ -2,7 +2,7 @@
 
 package all
 
-import "github.com/yldm-tech/mygo-kubai-icons/duotone"
+import "github.com/JieSmart/mygo-kubai-icons/duotone"
 
 // A DuotoneEntry is one two-tone icon: its upstream name, the name of its function in package duotone, upstream's Simplified Chinese name and the function.
 type DuotoneEntry struct {

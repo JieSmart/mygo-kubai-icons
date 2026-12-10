@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/yldm-tech/mygo-kubai-icons/internal/anim"
+	"github.com/JieSmart/mygo-kubai-icons/internal/anim"
 )
 
 // rewriteBent replaces the paths of every group carrying a bend with their scaled data, and

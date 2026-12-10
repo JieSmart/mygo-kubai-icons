@@ -4,7 +4,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/yldm-tech/mygo-kubai-icons/internal/anim"
+	"github.com/JieSmart/mygo-kubai-icons/internal/anim"
 )
 
 // The generated data. An icon is packed into one deflated, base64-encoded JSON blob

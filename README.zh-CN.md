@@ -2,9 +2,9 @@
 
 # Kubai Icons for MyGo
 
-[![CI](https://github.com/yldm-tech/mygo-kubai-icons/actions/workflows/ci.yml/badge.svg)](https://github.com/yldm-tech/mygo-kubai-icons/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/yldm-tech/mygo-kubai-icons/kubai.svg)](https://pkg.go.dev/github.com/yldm-tech/mygo-kubai-icons/kubai)
-[![Release](https://img.shields.io/github/v/release/yldm-tech/mygo-kubai-icons)](https://github.com/yldm-tech/mygo-kubai-icons/releases)
+[![CI](https://github.com/JieSmart/mygo-kubai-icons/actions/workflows/ci.yml/badge.svg)](https://github.com/JieSmart/mygo-kubai-icons/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/JieSmart/mygo-kubai-icons/kubai.svg)](https://pkg.go.dev/github.com/JieSmart/mygo-kubai-icons/kubai)
+[![Release](https://img.shields.io/github/v/release/JieSmart/mygo-kubai-icons)](https://github.com/JieSmart/mygo-kubai-icons/releases)
 [![X](https://img.shields.io/badge/X-%40suzukaze__haduki-000000?logo=x&logoColor=white)](https://x.com/suzukaze_haduki)
 [![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/houko)
 
@@ -27,10 +27,10 @@
 ## 安装
 
 ```sh
-go get github.com/yldm-tech/mygo-kubai-icons@latest
+go get github.com/JieSmart/mygo-kubai-icons@latest
 ```
 
-需要 Go 1.27.3 和 MyGo v0.11.1 或更高版本。版本号遵循语义化版本，每个[发布版本](https://github.com/yldm-tech/mygo-kubai-icons/releases)都列出了改动。
+需要 Go 1.27.3 和 MyGo v0.11.1 或更高版本。版本号遵循语义化版本，每个[发布版本](https://github.com/JieSmart/mygo-kubai-icons/releases)都列出了改动。
 
 ## 用法
 
@@ -39,9 +39,9 @@ go get github.com/yldm-tech/mygo-kubai-icons@latest
 ```go
 import (
 	"github.com/egoist/mygo/ui"
-	"github.com/yldm-tech/mygo-kubai-icons/duotone"
-	"github.com/yldm-tech/mygo-kubai-icons/kubai"
-	"github.com/yldm-tech/mygo-kubai-icons/line"
+	"github.com/JieSmart/mygo-kubai-icons/duotone"
+	"github.com/JieSmart/mygo-kubai-icons/kubai"
+	"github.com/JieSmart/mygo-kubai-icons/line"
 )
 
 func sidebar(c *ui.Context) {
@@ -126,7 +126,7 @@ for _, e := range all.Browse(all.LineStyle) {
 ## 图库
 
 ```sh
-go run github.com/yldm-tech/mygo-kubai-icons/examples/gallery@latest
+go run github.com/JieSmart/mygo-kubai-icons/examples/gallery@latest
 ```
 
 图库展示三套风格，在工具栏里切换：可以按分类浏览、按名称搜索（也支持中文名），选主色和尺寸，悬停播放动画。面性套另有清透风格，线性套另有四种形态和线宽。点击图标可以看自动循环演示的大图，以及按当前设置生成的 Go 代码。界面跟随系统或浏览器语言显示中文或英文；系统要求减少动态效果时不会自动播放。

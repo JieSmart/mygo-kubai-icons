@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JieSmart/mygo-kubai-icons/all"
+	"github.com/JieSmart/mygo-kubai-icons/kubai"
 	"github.com/egoist/mygo/ui"
-	"github.com/yldm-tech/mygo-kubai-icons/all"
-	"github.com/yldm-tech/mygo-kubai-icons/kubai"
 )
 
 var (

@@ -26,8 +26,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/JieSmart/mygo-kubai-icons/internal/anim"
 	"github.com/egoist/mygo/ui"
-	"github.com/yldm-tech/mygo-kubai-icons/internal/anim"
 )
 
 // ViewBox is the canvas the style is drawn on: 24 units square.

@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/JieSmart/mygo-kubai-icons/all"
+	"github.com/JieSmart/mygo-kubai-icons/duotone"
+	"github.com/JieSmart/mygo-kubai-icons/kubai"
+	"github.com/JieSmart/mygo-kubai-icons/line"
 	"github.com/egoist/mygo/ui"
-	"github.com/yldm-tech/mygo-kubai-icons/all"
-	"github.com/yldm-tech/mygo-kubai-icons/duotone"
-	"github.com/yldm-tech/mygo-kubai-icons/kubai"
-	"github.com/yldm-tech/mygo-kubai-icons/line"
 )
 
 // The gallery browses all three styles through one code path: the same search, the same grid,

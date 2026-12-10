@@ -6,15 +6,15 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JieSmart/mygo-kubai-icons/all"
+	"github.com/JieSmart/mygo-kubai-icons/kubai"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
-	"github.com/yldm-tech/mygo-kubai-icons/all"
-	"github.com/yldm-tech/mygo-kubai-icons/kubai"
 )
 
 const (
-	repoURL     = "https://github.com/yldm-tech/mygo-kubai-icons"
-	docsURL     = "https://pkg.go.dev/github.com/yldm-tech/mygo-kubai-icons/kubai"
+	repoURL     = "https://github.com/JieSmart/mygo-kubai-icons"
+	docsURL     = "https://pkg.go.dev/github.com/JieSmart/mygo-kubai-icons/kubai"
 	upstreamURL = "https://icons.kubai.design/"
 	// compactWidth is the window width below which the sidebar folds into a drop-down and the details open in a dialog: three columns need about this much to fit their text.
 	compactWidth = 1100

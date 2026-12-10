@@ -3,8 +3,8 @@ package line
 // Exports for the tests.
 
 import (
+	"github.com/JieSmart/mygo-kubai-icons/internal/anim"
 	"github.com/egoist/mygo/ui"
-	"github.com/yldm-tech/mygo-kubai-icons/internal/anim"
 )
 
 // MarkupAt returns the icon's markup at hover progress v for the given options.

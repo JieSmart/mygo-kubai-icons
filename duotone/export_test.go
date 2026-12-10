@@ -4,8 +4,8 @@ package duotone
 // tests can compare it with what upstream's duoPose gives.
 
 import (
+	"github.com/JieSmart/mygo-kubai-icons/internal/anim"
 	"github.com/egoist/mygo/ui"
-	"github.com/yldm-tech/mygo-kubai-icons/internal/anim"
 )
 
 // MarkupAt returns the icon's markup at hover progress v in the default colours.

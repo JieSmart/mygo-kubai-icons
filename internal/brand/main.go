@@ -12,8 +12,8 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/JieSmart/mygo-kubai-icons/kubai"
 	"github.com/egoist/mygo/ui"
-	"github.com/yldm-tech/mygo-kubai-icons/kubai"
 )
 
 const out = ".github/assets"

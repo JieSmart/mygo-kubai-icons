@@ -2,7 +2,7 @@
 
 package all
 
-import "github.com/yldm-tech/mygo-kubai-icons/line"
+import "github.com/JieSmart/mygo-kubai-icons/line"
 
 // A LineEntry is one line icon: its upstream name, the name of its function in package line, upstream's Simplified Chinese name, its category and the effects its motion plays, and the function.
 type LineEntry struct {

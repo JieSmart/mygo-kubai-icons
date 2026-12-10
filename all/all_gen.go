@@ -3,7 +3,7 @@
 // Package all lists every icon, for galleries and pickers that look icons up by name. Importing it keeps every icon in the executable; a program that names its icons should call their functions in package kubai instead.
 package all
 
-import "github.com/yldm-tech/mygo-kubai-icons/kubai"
+import "github.com/JieSmart/mygo-kubai-icons/kubai"
 
 // An Entry is one icon: its upstream name, the name of its function in package kubai, upstream's Simplified Chinese name, the base icon it composes (its own name for a base icon), its category and the function.
 type Entry struct {

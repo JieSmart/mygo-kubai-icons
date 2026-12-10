@@ -2,7 +2,7 @@ package line
 
 import (
 	"encoding/json"
-	"github.com/yldm-tech/mygo-kubai-icons/internal/anim"
+	"github.com/JieSmart/mygo-kubai-icons/internal/anim"
 	"os"
 	"os/exec"
 	"path/filepath"

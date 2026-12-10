@@ -2,9 +2,9 @@
 
 # Kubai Icons for MyGo
 
-[![CI](https://github.com/yldm-tech/mygo-kubai-icons/actions/workflows/ci.yml/badge.svg)](https://github.com/yldm-tech/mygo-kubai-icons/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/yldm-tech/mygo-kubai-icons/kubai.svg)](https://pkg.go.dev/github.com/yldm-tech/mygo-kubai-icons/kubai)
-[![Release](https://img.shields.io/github/v/release/yldm-tech/mygo-kubai-icons)](https://github.com/yldm-tech/mygo-kubai-icons/releases)
+[![CI](https://github.com/JieSmart/mygo-kubai-icons/actions/workflows/ci.yml/badge.svg)](https://github.com/JieSmart/mygo-kubai-icons/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/JieSmart/mygo-kubai-icons/kubai.svg)](https://pkg.go.dev/github.com/JieSmart/mygo-kubai-icons/kubai)
+[![Release](https://img.shields.io/github/v/release/JieSmart/mygo-kubai-icons)](https://github.com/JieSmart/mygo-kubai-icons/releases)
 [![X](https://img.shields.io/badge/X-%40suzukaze__haduki-000000?logo=x&logoColor=white)](https://x.com/suzukaze_haduki)
 [![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/houko)
 
@@ -27,10 +27,10 @@ This is an unofficial port. Kubai Icons is designed by Kubai087; the icons are M
 ## Install
 
 ```sh
-go get github.com/yldm-tech/mygo-kubai-icons@latest
+go get github.com/JieSmart/mygo-kubai-icons@latest
 ```
 
-Requires Go 1.27.3 and MyGo v0.11.1 or later. Versions follow semantic versioning, and each [release](https://github.com/yldm-tech/mygo-kubai-icons/releases) lists what changed.
+Requires Go 1.27.3 and MyGo v0.11.1 or later. Versions follow semantic versioning, and each [release](https://github.com/JieSmart/mygo-kubai-icons/releases) lists what changed.
 
 ## Use
 
@@ -39,9 +39,9 @@ Each icon is a function returning a shared `*Icon`; `View` shows it and plays it
 ```go
 import (
 	"github.com/egoist/mygo/ui"
-	"github.com/yldm-tech/mygo-kubai-icons/duotone"
-	"github.com/yldm-tech/mygo-kubai-icons/kubai"
-	"github.com/yldm-tech/mygo-kubai-icons/line"
+	"github.com/JieSmart/mygo-kubai-icons/duotone"
+	"github.com/JieSmart/mygo-kubai-icons/kubai"
+	"github.com/JieSmart/mygo-kubai-icons/line"
 )
 
 func sidebar(c *ui.Context) {
@@ -126,7 +126,7 @@ Unused icons are left out of the executable: the linker drops every icon no func
 ## Gallery
 
 ```sh
-go run github.com/yldm-tech/mygo-kubai-icons/examples/gallery@latest
+go run github.com/JieSmart/mygo-kubai-icons/examples/gallery@latest
 ```
 
 The gallery shows all three styles, switched from the toolbar: browse by category, search by name (Chinese names too), pick an accent and a size, and hover an icon to play it. The layered set adds its soft look; the line set adds its four variants and its stroke width. Click one for a large preview that plays its motion on its own and its Go code with those settings. It speaks Chinese or English after the system or browser, and holds still where the system asks for less motion.
