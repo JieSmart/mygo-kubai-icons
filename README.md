@@ -10,7 +10,15 @@
 
 English · [简体中文](README.zh-CN.md)
 
-The 2,901 icons of [Kubai Icons](https://icons.kubai.design/) for [MyGo](https://github.com/egoist/mygo) native UI, moving on hover as they do on the web: a folder opens, an envelope unseals, a calendar turns to the next day. MyGo draws them itself, with no web view.
+[Kubai Icons](https://icons.kubai.design/) for [MyGo](https://github.com/egoist/mygo) native UI, in all three styles the set is drawn in, moving on hover as they do on the web: a folder opens, an envelope unseals, a calendar turns to the next day. MyGo draws them itself, with no web view.
+
+| Style | Package | Count | What it is |
+|---|---|---|---|
+| Layered | `kubai` | 3,136 | The colour set: the accent at full strength, white marks, a drop shadow, and each base icon's badged and slashed composites. A 31-unit canvas. |
+| Two-tone | `duotone` | 808 | Solid icons on a 16-unit grid: a light body with accents in the primary colour. |
+| Line | `line` | 1,444 | Strokes on a 24-unit grid after SF Symbols, each at strokes 1.5, 2 and 2.5 and in four variants. |
+
+Together that is 5,388 icons, all generated from [kubai087/kubai-icons](https://github.com/kubai087/kubai-icons) 0.23.1.
 
 ![Icons playing their hover motion, drawn by MyGo](.github/assets/motion.gif)
 
@@ -22,29 +30,33 @@ This is an unofficial port. Kubai Icons is designed by Kubai087; the icons are M
 go get github.com/yldm-tech/mygo-kubai-icons@latest
 ```
 
-Requires Go 1.27.3 and MyGo v0.8.3 or later, as MyGo does. Versions follow semantic versioning, and each [release](https://github.com/yldm-tech/mygo-kubai-icons/releases) lists what changed; `go get github.com/yldm-tech/mygo-kubai-icons@latest` again upgrades.
+Requires Go 1.27.3 and MyGo v0.11.1 or later. Versions follow semantic versioning, and each [release](https://github.com/yldm-tech/mygo-kubai-icons/releases) lists what changed.
 
 ## Use
 
-Each icon is a function returning a shared `*kubai.Icon`. `View` shows it and plays its motion while the pointer is over it:
+Each icon is a function returning a shared `*Icon`; `View` shows it and plays its motion while the pointer is over it. The three styles take the same shape of call, so a program can swap one for another:
 
 ```go
 import (
 	"github.com/egoist/mygo/ui"
+	"github.com/yldm-tech/mygo-kubai-icons/duotone"
 	"github.com/yldm-tech/mygo-kubai-icons/kubai"
+	"github.com/yldm-tech/mygo-kubai-icons/line"
 )
 
 func sidebar(c *ui.Context) {
 	ui.Row(c).Gap(8).Children(func() {
 		kubai.Folder().View(c, kubai.Options{Size: 24})
+		duotone.Folder().View(c, duotone.Options{Size: 24})
+		line.Folder().View(c, line.Options{Size: 24})
 		ui.Text(c, "Documents")
 	})
 }
 ```
 
-Names follow upstream's ids in MixedCaps: `folder-plus` is `FolderPlus`, `wifi-off` is `WifiOff`. Every base icon is followed by its badged composites (`FolderCheck`, `BellX`) and, where upstream has one, a slashed `-off` version.
+Names follow upstream's ids in MixedCaps: `folder-plus` is `FolderPlus`, `wifi-off` is `WifiOff`, `scan-qr` is `ScanQR`.
 
-### Options
+### Layered: `kubai.Options`
 
 | Field | Effect |
 |---|---|
@@ -58,70 +70,114 @@ Names follow upstream's ids in MixedCaps: `folder-plus` is `FolderPlus`, `wifi-o
 | `NoShadow` | Leaves out the drop shadow. |
 | `Label` | Names the icon for assistive technology; without one it is a decoration. |
 
-Motion follows MyGo's reduced-motion preference.
+### Two-tone: `duotone.Options`
 
-For places that take an SVG rather than an element, such as a menu or tray icon, `Icon.SVG(options, hovered)` returns a `*ui.SVG` of the rest pose or the end of the hover, without the shadow.
+| Field | Effect |
+|---|---|
+| `Size` | Side of the canvas in DIPs, 24 by default. |
+| `Color` | The primary colour, `duotone.DefaultColor` (#5393FF) by default. |
+| `Light` | The light tone, the primary at 40% over white upstream; unset keeps that. |
+| `Hovered`, `Still`, `Label` | As in the layered set. |
+
+### Line: `line.Options`
+
+| Field | Effect |
+|---|---|
+| `Size` | Side of the canvas in DIPs, 24 by default. |
+| `Color` | The lines' colour, `line.DefaultColor` (#5393FF) by default. |
+| `Variant` | `line.Outline` (one colour), `line.Duo` (inner parts in a light tone), `line.Fill` (closed shapes filled) or `line.Tint` (dark lines over light areas). |
+| `Stroke` | Line width in canvas units, 2 by default. The geometry comes at 1.5, 2 and 2.5; a width between them draws the nearest of those shapes with the stroke itself at the width given. |
+| `Light`, `Fill`, `Background` | The two tones and what they are mixed toward (white by default). |
+| `Hovered`, `Still`, `Label` | As in the layered set. |
+
+Motion follows MyGo's reduced-motion preference in every style.
+
+For places that take an SVG rather than an element, such as a menu or tray icon, `Icon.SVG(options, hovered)` returns a `*ui.SVG` in the icon's own colours, at rest or at the end of its hover.
+
+### Finding icons by name
+
+Package `all` lists every icon of all three styles, for galleries and pickers. `Browse` returns one style's icons as one type whatever the style, which is how the gallery switches between them; `Lookup` searches across all three; `Names` lists one style's ids; `Counts` reports each style's size:
+
+```go
+for _, f := range all.Lookup("folder") {
+	switch f.Style {
+	case all.Layered:
+		f.Layered.View(c, kubai.Options{Size: 24})
+	case all.TwoTone:
+		f.TwoToneIcon.View(c, duotone.Options{Size: 24})
+	case all.LineStyle:
+		f.LineIcon.View(c, line.Options{Size: 24})
+	}
+}
+```
+
+```go
+for _, e := range all.Browse(all.LineStyle) {
+	e.Line().View(c, line.Options{Size: 24}) // the style's own type
+}
+```
+
+An icon need not exist in all three styles: the layered set has the badged and slashed composites the other two do not, and the two-tone and line sets each draw their own selection. Importing `all` keeps every icon in the executable.
 
 ### Binary size
 
-Unused icons are left out of the executable. A base icon and its composites share one compressed blob, 1.2 KB at the median and under 16 KB at most, decoded the first time one of them is shown. Package `all` lists every icon by name for galleries and pickers; importing it keeps all of them, which made a test program 3.3 MB larger.
+Unused icons are left out of the executable: the linker drops every icon no function of the program names. A layered base icon and its composites share one compressed blob, 1.2 KB at the median; a two-tone icon is about 1.3 KB, a line icon about 1.8 KB. Each is decoded the first time one of its icons is shown.
 
 ## Gallery
-
-[Try it in your browser](https://kubai.yldm.ai/): the gallery example compiled to WebAssembly, drawn by MyGo as on the desktop, a download of about 5.5 MB. Or run it natively:
 
 ```sh
 go run github.com/yldm-tech/mygo-kubai-icons/examples/gallery@latest
 ```
 
-It starts on the base icons, with each one's badged and slashed versions in its details; a search looks through every version, and the switch shows them all in the grid. Browse by category, search by name (Chinese names too, `all.Entry.Zh`), pick an accent, the soft look and a size, and hover an icon to play it. The icons in view also play on their own, one after another, and choosing one, with a click, a tap or the arrows, plays it once. Click one for a large preview that plays its motion on its own, its Go code with those settings and its badged and slashed versions. It speaks Chinese or English after the system or browser, and holds still where the system asks for less motion. On the site, a link can open an icon or a search: [`?icon=folder-plus`](https://kubai.yldm.ai/?icon=folder-plus), `?q=文件夹`, `?soft`, `?size=48`, `?all` for every version.
+The gallery shows all three styles, switched from the toolbar: browse by category, search by name (Chinese names too), pick an accent and a size, and hover an icon to play it. The layered set adds its soft look; the line set adds its four variants and its stroke width. Click one for a large preview that plays its motion on its own and its Go code with those settings. It speaks Chinese or English after the system or browser, and holds still where the system asks for less motion.
 
 ![The gallery example](.github/assets/gallery.png)
 
 ## How it works
 
-Upstream icons are JavaScript: each declares its layers, a rest and a hover target, and a `draw()` that recomputes its geometry from numbers interpolated between the two. Rather than translate 900 `draw()` functions, `gen/generate.mjs` runs upstream's own renderer at keyframes along each motion and stores the markup as a template with numeric slots. Keyframes are placed adaptively: an interval is split until interpolating its numbers in a straight line stays within 0.04 canvas units (about 0.06 px at 48 px) of what `draw()` gives, so a simple slide needs five keyframes and a damped shake about forty. Swings and pulses, which upstream plays only on the way in, get a separate track for the way back.
+Upstream icons are JavaScript, and how they are declared differs by style: a layered icon declares its layers, a rest and a hover target, and a `draw()` that recomputes its geometry; a two-tone icon declares layers as plain data with a `moves` table; a line icon declares its geometry at three strokes and one effect of a spring engine. Rather than translate any of those to Go, `gen/` renders each icon with upstream's own code at keyframes along its motion and stores the markup as a template with numeric slots:
 
-At run time, `View` moves progress along upstream's curve (460 ms, `cubic-bezier(.22, 1, .36, 1)`) as it paints, in 64 steps, and asks only to be painted again while it moves (`Painter.AnimationFrame`): an icon playing does not build the view again for each frame, however much else the window holds, and a motion playing again finds the bitmaps it drew before. It interpolates the slots, resolves the colours with a port of upstream's colour derivation and draws the markup with MyGo's SVG renderer. A frame the cache does not hold takes about 0.08 ms to build and parse.
+- `gen/generate.mjs` (layered) runs `renderInner` and splits the markup adaptively, within 0.04 canvas units.
+- `gen/duotone.mjs` runs `duoMarkup` and plays `duoPose` into it, sampling within 0.004.
+- `gen/line.mjs` replays `line-motion.js` — merging its effects' poses per part, bending scaled paths with `scalePath`, clipping for scan and leaf — and samples every width and variant.
+
+At run time the Go side interpolates between keyframes, resolves the colours, rewrites any path a pose bends, and hands the markup to MyGo's SVG renderer. It asks only to be painted again while a motion moves (`Painter.AnimationFrame`), so an icon playing does not build the view again for each frame.
 
 ## Differences from upstream
 
 MyGo's SVG renderer draws no filters and no text, so:
 
-- The drop shadow is cast from the whole icon's silhouette, where upstream casts it from the parts it marks: blurred, at upstream's offset and opacity, and drawn with the icon into one bitmap per pose, so that a screen of icons costs one texture each. It is close, not identical.
+- The layered set's drop shadow is cast from the whole icon's silhouette, at upstream's offset and opacity, drawn with the icon into one bitmap per pose. It is close, not identical.
 - The faint inner highlight along the top edge of bodies is left out.
-- The text in seven icons (`calendar`, `circle-help`, `languages`, `list-ordered`, `parking`, `quiz`, `spell-check` and their composites) is drawn as glyph outlines from Go Bold, which differs a little from the system font upstream uses; the one CJK glyph, 文, is drawn by hand in strokes of the same weight.
+- The text in a few layered icons (`calendar`, `circle-help`, `languages`, `list-ordered`, `parking`, `quiz`, `spell-check` and their composites) is drawn as glyph outlines from Go Bold; the two CJK glyphs, 文 and 字, are drawn by hand in strokes of the same weight.
 - Keyboard focus does not play the motion by itself; pass `Hovered` from the focused control.
-
-To compare the two, `internal/compare/compare.sh` renders icons with upstream's code through `rsvg-convert` and with this port through MyGo, side by side.
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
-| `kubai/` | The package: the runtime (`kubai.go`, `data.go`, `color.go`) and the generated icons (`icons_gen.go`). |
-| `all/` | Every icon by name, for galleries and pickers. |
-| `examples/gallery/` | The native gallery. |
-| `site/` | The page that loads the gallery as WebAssembly on GitHub Pages; `.github/workflows/pages.yml` builds and publishes it. |
-| `gen/` | The generator, the glyph table and the pinned upstream release. |
-| `internal/compare/` | Scripts that render this port and upstream side by side, and the motion GIF. |
-| `internal/brand/` | Draws the logo and the social preview with this package: `go run ./internal/brand`. |
+| `kubai/` | The layered style: the runtime and the generated icons. |
+| `duotone/` | The two-tone style. |
+| `line/` | The line style, with `bend.go` for the paths a pose scales. |
+| `all/` | Every icon of every style by name, for galleries and pickers. |
+| `internal/anim/` | The keyframe and template machinery the three styles share. |
+| `examples/gallery/` | The native gallery for the layered set. |
+| `gen/` | The three generators, the glyph table and the pinned upstream release. |
 | `licenses/` | Licences of the icons and the Go fonts. |
+| `SKILL.md` | The rules for putting an icon into a MyGo view, for an AI assistant: which style to pick, the option each style takes, and what not to do. Not a drawing skill. |
 
 ## Regenerate
 
 ```sh
 git clone https://github.com/kubai087/kubai-icons ../kubai-icons
-git -C ../kubai-icons checkout kubai-icons@0.4.1   # or a newer release
-node gen/generate.mjs --upstream ../kubai-icons
+git -C ../kubai-icons checkout kubai-icons@0.23.1   # or a newer release
+node gen/generate.mjs --upstream ../kubai-icons     # layered
+node gen/duotone.mjs  --upstream ../kubai-icons     # two-tone
+node gen/line.mjs     --upstream ../kubai-icons     # line
 go test ./...
 ```
 
 Update `gen/upstream.json` to the release generated from; CI checks the generated files against it with `--check`. `go run ./gen/glyphs > gen/glyphs.json` rebuilds the glyph table.
-
-## Release
-
-Merging to `main` releases by itself once CI passes (`.github/workflows/release.yml`, configured in `.releaserc.json`): semantic-release reads the [conventional commits](https://www.conventionalcommits.org/) since the last tag, makes a patch release for `fix` and `perf`, a minor one for `feat` and a major one for a breaking change, tags `vX.Y.Z` and publishes the notes as a GitHub Release. Other types, such as `docs`, `ci` and `chore`, release nothing.
 
 ## License
 
@@ -132,4 +188,3 @@ MIT for this module's code. The icons are from Kubai Icons, MIT licensed by Kuba
 - [Kubai Icons](https://icons.kubai.design/): the original icons, for React, Vue and SVG.
 - [MyGo](https://mygo.run/): desktop apps in Go, with native UI or a web frontend.
 - [Awesome MyGo](https://awesomemygo.dev/): apps, UI components, plugins and docs for MyGo.
-- [AI Logo](https://ailogo.yldm.ai/): AI and service brand icons for React, Go and CDN.

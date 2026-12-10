@@ -44,3 +44,7 @@ jobs:
           node-version: 24
       - name: Generated icons match upstream
         run: node gen/generate.mjs --upstream _upstream --check
+      - name: Generated two-tone icons match upstream
+        run: node gen/duotone.mjs --upstream _upstream --check
+      - name: Generated line icons match upstream
+        run: node gen/line.mjs --upstream _upstream --check

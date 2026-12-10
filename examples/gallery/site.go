@@ -60,7 +60,10 @@ type gallery struct {
 	query     string
 	category  string // "" for every category
 	accent    int
-	variant   int
+	variant   int     // the layered set's look: Color or Soft
+	style     int     // the style the grid shows: all.Style
+	stroke    float64 // the line style's width, in canvas units
+	lineVar   int     // the line style's variant: line.Variant
 	size      float64
 	basesOnly bool
 	hoverAll  bool
@@ -86,15 +89,21 @@ type gallery struct {
 
 	copied string // what was copied last, the install command or a Go call
 
-	shown  []all.Entry
-	shownK string
-	counts map[string]int
-	countK bool
+	shown      []all.StyleEntry
+	shownK     string
+	counts     map[string]int
+	countK     bool
+	countStyle int
+
+	browse      []all.StyleEntry // the current style's icons, in name order
+	browseStyle int
 }
 
 // newGallery starts on base icons only: about two icons in three are badged or slashed versions of a base, which would fill the first screen with one object five times over. Each base lists its versions in the details, and a search looks through all of them.
 func newGallery() *gallery {
-	return &gallery{selIdx: -1, basesOnly: true, tourAt: -1, tour: map[string]time.Time{}}
+	// The defaults are the code's: a 24 DIP icon with the regular stroke, which Options{Size: 0}
+	// and Options{Stroke: 0} both mean.
+	return &gallery{selIdx: -1, size: 24, basesOnly: true, stroke: 2, tourAt: -1, tour: map[string]time.Time{}}
 }
 
 // basesShown reports whether the grid leaves out the versions: with the switch on and no search, as a search for a version must find it.
@@ -102,20 +111,24 @@ func (g *gallery) basesShown() bool {
 	return g.basesOnly && strings.TrimSpace(g.query) == ""
 }
 
-// filtered returns the icons the search, the category and the base-only switch leave.
-func (g *gallery) filtered() []all.Entry {
+// filtered returns the icons of the current style that the search, the category and the
+// base-only switch leave.
+func (g *gallery) filtered() []all.StyleEntry {
 	q := strings.ToLower(strings.TrimSpace(g.query))
 	bases := g.basesShown()
-	key := fmt.Sprintf("%s\x00%s\x00%v", q, g.category, bases)
+	key := fmt.Sprintf("%d\x00%s\x00%s\x00%v", g.style, q, g.category, bases)
 	if g.shown != nil && key == g.shownK {
 		return g.shown
 	}
+	if g.browse == nil || g.browseStyle != g.style {
+		g.browse, g.browseStyle = all.Browse(all.Style(g.style)), g.style
+	}
 	g.shown = g.shown[:0]
-	for _, e := range all.Entries {
+	for _, e := range g.browse {
 		if g.category != "" && e.Category != g.category {
 			continue
 		}
-		if bases && e.Name != e.Base {
+		if bases && !isBase(e) {
 			continue
 		}
 		if q == "" || strings.Contains(e.Name, q) || strings.Contains(strings.ToLower(e.GoName), q) || strings.Contains(e.Zh, q) {
@@ -127,35 +140,37 @@ func (g *gallery) filtered() []all.Entry {
 	return g.shown
 }
 
-// categoryCounts counts the icons of each category, all of them under "".
+// categoryCounts counts the icons of each category in the current style, all of them under "".
 func (g *gallery) categoryCounts() map[string]int {
 	bases := g.basesShown()
-	if g.counts != nil && g.countK == bases {
+	if g.counts != nil && g.countK == bases && g.countStyle == g.style {
 		return g.counts
 	}
+	if g.browse == nil || g.browseStyle != g.style {
+		g.browse, g.browseStyle = all.Browse(all.Style(g.style)), g.style
+	}
 	g.counts = map[string]int{}
-	for _, e := range all.Entries {
-		if bases && e.Name != e.Base {
+	for _, e := range g.browse {
+		if bases && !isBase(e) {
 			continue
 		}
 		g.counts[e.Category]++
 		g.counts[""]++
 	}
-	g.countK = bases
+	g.countK, g.countStyle = bases, g.style
 	return g.counts
 }
 
-func (g *gallery) options() kubai.Options {
-	return kubai.Options{Size: float32(g.size), Color: accents[g.accent].color, Variant: kubai.Variant(g.variant), SemanticBadge: true}
-}
-
-func (g *gallery) chosen() (all.Entry, bool) {
-	for _, e := range all.Entries {
+func (g *gallery) chosen() (all.StyleEntry, bool) {
+	if g.browse == nil || g.browseStyle != g.style {
+		g.browse, g.browseStyle = all.Browse(all.Style(g.style)), g.style
+	}
+	for _, e := range g.browse {
 		if e.Name == g.selName {
 			return e, true
 		}
 	}
-	return all.Entry{}, false
+	return all.StyleEntry{}, false
 }
 
 func (g *gallery) choose(name string) {
@@ -214,7 +229,7 @@ const (
 )
 
 // advanceTour starts the next icon of the tour when it is due. It goes on under the pointer, which rests on the grid most of the time on a desktop, and the icon hovered plays as any hovered icon does; it waits while every icon is held hovered and while the system asks for less motion, and starts again a step after.
-func (g *gallery) advanceTour(c *ui.Context, entries []all.Entry) {
+func (g *gallery) advanceTour(c *ui.Context, entries []all.StyleEntry) {
 	now := c.Now()
 	for name, at := range g.tour {
 		if now.Sub(at) >= tourHold {
@@ -348,6 +363,14 @@ func (g *gallery) header(c *ui.Context, w words, compact, roomy bool) {
 
 func (g *gallery) sidebar(c *ui.Context, w words) {
 	t := c.Theme()
+	if !needsCategory(all.Style(g.style)) {
+		// The two-tone set names no categories, so the sidebar holds only the links.
+		ui.Column(c).Width(232).Shrink(0).BorderWidth(0, 1, 0, 0).BorderColor(t.Border).Children(func() {
+			ui.Spacer(c)
+			g.linksBlock(c, w)
+		})
+		return
+	}
 	counts := g.categoryCounts()
 	ui.Column(c).Width(232).Shrink(0).BorderWidth(0, 1, 0, 0).BorderColor(t.Border).Children(func() {
 		ui.Scroll(c).Grow(1).Children(func() {
@@ -413,10 +436,11 @@ func (g *gallery) linksBar(c *ui.Context, w words) {
 
 func (g *gallery) toolbar(c *ui.Context, w words, compact bool) {
 	t := c.Theme()
+	style := all.Style(g.style)
 	ui.Column(c).Padding(12, 16).Gap(10).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
 		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
 			ui.SearchField(c, &g.query).Label(w.search).Placeholder(w.search).Grow(1)
-			if compact {
+			if compact && needsCategory(style) {
 				names := []string{w.all}
 				for _, cat := range all.Categories {
 					names = append(names, w.categoryName(cat.ID))
@@ -436,7 +460,11 @@ func (g *gallery) toolbar(c *ui.Context, w words, compact bool) {
 			}
 		})
 		ui.Row(c).Gap(14).AlignItems(ui.Center).Wrap().Children(func() {
-			ui.Segmented(c, &g.variant, w.color, w.soft).Label(w.look)
+			// The style switch comes first: it decides which of the controls beside it apply.
+			if ui.Segmented(c, &g.style, w.styleLabel(all.Layered), w.styleLabel(all.TwoTone), w.styleLabel(all.LineStyle)).Label(w.style).Changed() {
+				// A category or a composite of one style need not exist in the next.
+				g.category, g.selName, g.active, g.shown = "", "", false, nil
+			}
 			ui.Row(c).Gap(6).Children(func() {
 				for i, a := range accents {
 					sw := ui.Box(c.Key(a.key)).Size(20, 20).Radius(10).Background(a.color).Label(w.accents[i]).Tooltip(w.accents[i]).Cursor(ui.CursorPointer)
@@ -448,26 +476,41 @@ func (g *gallery) toolbar(c *ui.Context, w words, compact bool) {
 					}
 				}
 			})
+			// What each style lets one set: the layered set its look, the line set its variant and
+			// stroke; the two-tone set only its colours, which the swatches give.
+			switch style {
+			case all.Layered:
+				ui.Segmented(c, &g.variant, w.color, w.soft).Label(w.look)
+			case all.LineStyle:
+				ui.Segmented(c, &g.lineVar, w.lineOutline, w.lineDuo, w.lineFill, w.lineTint).Label(w.variant)
+				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+					ui.Slider(c, &g.stroke, 1, 3).Label(w.stroke).Width(80).Step(0.25)
+					ui.Textf(c, "%.3g", g.stroke).FontSize(12).TextColor(t.TextMuted).Width(24)
+				})
+			}
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Slider(c, &g.size, 16, 64).Label(w.size).Width(110)
+				ui.Slider(c, &g.size, 16, 64).Label(w.size).Width(96)
 				ui.Textf(c, "%.0f", g.size).FontSize(12).TextColor(t.TextMuted).Width(20)
 			})
 			ui.Spacer(c)
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				// A search looks through every version, so the switch has nothing to do meanwhile.
-				searching := strings.TrimSpace(g.query) != ""
-				sw := ui.Switch(c, &g.basesOnly).Label(w.basesOnly).Disabled(searching)
-				label := ui.Text(c, w.basesOnly).FontSize(13).MaxLines(1)
-				if searching {
-					sw.Tooltip(w.searchAll)
-					label.TextColor(t.TextMuted).Tooltip(w.searchAll)
-				}
-			})
+			// Only the layered set has composites to hide.
+			if style == all.Layered {
+				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+					// A search looks through every version, so the switch has nothing to do meanwhile.
+					searching := strings.TrimSpace(g.query) != ""
+					sw := ui.Switch(c, &g.basesOnly).Label(w.basesOnly).Disabled(searching)
+					label := ui.Text(c, w.basesOnly).FontSize(13).MaxLines(1)
+					if searching {
+						sw.Tooltip(w.searchAll)
+						label.TextColor(t.TextMuted).Tooltip(w.searchAll)
+					}
+				})
+			}
 		})
 	})
 }
 
-func (g *gallery) gridView(c *ui.Context, w words, entries []all.Entry, compact bool) {
+func (g *gallery) gridView(c *ui.Context, w words, entries []all.StyleEntry, compact bool) {
 	t := c.Theme()
 	if len(entries) == 0 {
 		ui.Column(c).Grow(1).Center().Children(func() {
@@ -495,7 +538,6 @@ func (g *gallery) gridView(c *ui.Context, w words, entries []all.Entry, compact 
 	g.grid.Selected = &g.selIdx
 	g.advanceTour(c, entries)
 	g.building = g.building[:0]
-	opts := g.options()
 	cell := float32(g.size) + 60
 	grid := ui.GridView(c, &g.grid, len(entries), cell+28, cell, func(i int) {
 		e := entries[i]
@@ -512,11 +554,9 @@ func (g *gallery) gridView(c *ui.Context, w words, entries []all.Entry, compact 
 			card.Background(t.SurfaceHover)
 		}
 		card.Children(func() {
-			o := opts
 			// pulsing and touring first, so that they end under the pointer too
 			pulse, tour := g.pulsing(c, e.Name), g.touring(c, e.Name)
-			o.Hovered = pulse || tour || g.hoverAll || card.Hovered()
-			e.Icon().View(c, o)
+			g.draw(c, e, float32(g.size), pulse || tour || g.hoverAll || card.Hovered())
 			ui.Text(c, w.label(e)).FontSize(11).TextColor(t.TextMuted).MaxLines(1)
 		})
 	}).Grow(1).Padding(4, 12)
@@ -558,7 +598,7 @@ func (g *gallery) footer(c *ui.Context, w words, n int) {
 		if g.basesShown() {
 			count = w.countBases
 		}
-		ui.Textf(c, count+" · %s", n, kubai.Count, status).FontSize(12).TextColor(t.TextMuted).MaxLines(1).Shrink(1)
+		ui.Textf(c, count+" · %s", n, all.Counts()[all.Style(g.style)], status).FontSize(12).TextColor(t.TextMuted).MaxLines(1).Shrink(1)
 		ui.Spacer(c)
 		muted := func(s string) { ui.Text(c, s).FontSize(12).TextColor(t.TextMuted) }
 		muted(w.credit)

@@ -14,6 +14,9 @@ type words struct {
 	title, tagline, install, copy, copied, github, docs, upstream, otherLang string
 
 	all, search, look, color, soft, size, basesOnly, category string
+	style, styleLayered, styleTwoTone, styleLine              string
+	variant, stroke                                           string
+	lineOutline, lineDuo, lineFill, lineTint                  string
 	accents                                                   []string
 
 	hint, hintTouch, count, countBases, searchAll, copiedCall, empty string
@@ -25,7 +28,7 @@ type words struct {
 
 var english = words{
 	title:     "Kubai Icons for MyGo",
-	tagline:   "2,901 icons that move on hover, drawn by MyGo native UI",
+	tagline:   "5,388 icons in three styles that move on hover, drawn by MyGo native UI",
 	install:   "go get github.com/yldm-tech/mygo-kubai-icons",
 	copy:      "Copy",
 	copied:    "Copied",
@@ -35,6 +38,9 @@ var english = words{
 	otherLang: "中文",
 
 	all: "All icons", search: "Search icons", look: "Look", color: "Color", soft: "Soft", size: "Size", basesOnly: "Base icons only", category: "Category",
+	style: "Style", styleLayered: "Layered", styleTwoTone: "Two-tone", styleLine: "Line",
+	variant: "Variant", stroke: "Stroke",
+	lineOutline: "Outline", lineDuo: "Duo", lineFill: "Fill", lineTint: "Tint",
 	accents: []string{"Blue", "Violet", "Pink", "Orange", "Green", "Slate"},
 
 	hint:       "Hover an icon to play it; click it for its code.",
@@ -68,7 +74,7 @@ var english = words{
 var chinese = words{
 	zh:        true,
 	title:     "Kubai Icons for MyGo",
-	tagline:   "2,901 个悬停会动的图标，由 MyGo 原生 UI 绘制",
+	tagline:   "三套风格共 5,388 个悬停会动的图标，由 MyGo 原生 UI 绘制",
 	install:   "go get github.com/yldm-tech/mygo-kubai-icons",
 	copy:      "复制",
 	copied:    "已复制",
@@ -78,6 +84,9 @@ var chinese = words{
 	otherLang: "English",
 
 	all: "全部图标", search: "搜索图标", look: "风格", color: "彩色", soft: "清透", size: "尺寸", basesOnly: "只看基础图标", category: "分类",
+	style: "风格", styleLayered: "面性", styleTwoTone: "双色面性", styleLine: "线性",
+	variant: "形态", stroke: "线宽",
+	lineOutline: "线性", lineDuo: "双色", lineFill: "面性", lineTint: "面性填充",
 	accents: []string{"蓝", "紫", "粉", "橙", "绿", "灰"},
 
 	hint:       "悬停播放动画，点击查看代码。",
@@ -117,7 +126,7 @@ func say(c *ui.Context) words {
 }
 
 // label is an icon's name as the gallery shows it: upstream's Chinese name in Chinese, its id otherwise.
-func (w words) label(e all.Entry) string {
+func (w words) label(e all.StyleEntry) string {
 	if w.zh && e.Zh != "" {
 		return e.Zh
 	}

@@ -10,7 +10,15 @@
 
 [English](README.md) · 简体中文
 
-把 [Kubai Icons](https://icons.kubai.design/) 的 2,901 个图标搬到 [MyGo](https://github.com/egoist/mygo) 原生 UI，悬停时和网页版一样动起来：文件夹打开，信封拆开，日历翻到第二天。全部由 MyGo 自己绘制，不用 WebView。
+把 [Kubai Icons](https://icons.kubai.design/) 搬到 [MyGo](https://github.com/egoist/mygo) 原生 UI，**上游三套风格全部收录**，悬停时和网页版一样动起来：文件夹打开，信封拆开，日历翻到第二天。全部由 MyGo 自己绘制，不用 WebView。
+
+| 风格 | 包 | 数量 | 说明 |
+|---|---|---|---|
+| 面性 | `kubai` | 3,136 | 主色实心、白色标记、带投影，每个基础图标附角标组合版和加斜杠版。31 单位画布。 |
+| 双色面性 | `duotone` | 808 | 16 单位网格上的实心图标，浅色主体配主色点缀。 |
+| 线性 | `line` | 1,444 | 24 单位网格、SF Symbols 风格的描边图标，每个提供 1.5 / 2 / 2.5 三种线宽和四种变体。 |
+
+合计 5,388 个图标，全部生成自 [kubai087/kubai-icons](https://github.com/kubai087/kubai-icons) 0.23.1。
 
 ![MyGo 绘制的图标在播放悬停动画](.github/assets/motion.gif)
 
@@ -22,29 +30,33 @@
 go get github.com/yldm-tech/mygo-kubai-icons@latest
 ```
 
-需要 Go 1.27.3 和 MyGo v0.8.3 或更高版本，与 MyGo 本身的要求一致。版本号遵循语义化版本，每个[发布版本](https://github.com/yldm-tech/mygo-kubai-icons/releases)都列出了改动；再次执行 `go get github.com/yldm-tech/mygo-kubai-icons@latest` 即可升级。
+需要 Go 1.27.3 和 MyGo v0.11.1 或更高版本。版本号遵循语义化版本，每个[发布版本](https://github.com/yldm-tech/mygo-kubai-icons/releases)都列出了改动。
 
 ## 用法
 
-每个图标是一个函数，返回共享的 `*kubai.Icon`。`View` 把它显示出来，指针悬停时播放动画：
+每个图标是一个函数，返回共享的 `*Icon`；`View` 把它显示出来，指针悬停时播放动画。三套风格调用方式一致，可以直接互换：
 
 ```go
 import (
 	"github.com/egoist/mygo/ui"
+	"github.com/yldm-tech/mygo-kubai-icons/duotone"
 	"github.com/yldm-tech/mygo-kubai-icons/kubai"
+	"github.com/yldm-tech/mygo-kubai-icons/line"
 )
 
 func sidebar(c *ui.Context) {
 	ui.Row(c).Gap(8).Children(func() {
 		kubai.Folder().View(c, kubai.Options{Size: 24})
+		duotone.Folder().View(c, duotone.Options{Size: 24})
+		line.Folder().View(c, line.Options{Size: 24})
 		ui.Text(c, "Documents")
 	})
 }
 ```
 
-函数名是上游 id 的驼峰写法：`folder-plus` 是 `FolderPlus`，`wifi-off` 是 `WifiOff`。每个基础图标后面跟着它带角标的组合版（`FolderCheck`、`BellX`），上游有的还带一个加斜杠的 `-off` 版。
+函数名是上游 id 的驼峰写法：`folder-plus` 是 `FolderPlus`，`wifi-off` 是 `WifiOff`，`scan-qr` 是 `ScanQR`。
 
-### Options
+### 面性：`kubai.Options`
 
 | 字段 | 作用 |
 |---|---|
@@ -58,62 +70,110 @@ func sidebar(c *ui.Context) {
 | `NoShadow` | 不画投影。 |
 | `Label` | 给辅助技术的名称；不设置时视为装饰元素。 |
 
-动画遵循 MyGo 的「减少动态效果」设置。
+### 双色面性：`duotone.Options`
 
-菜单图标、托盘图标这类只接受 SVG、不接受元素的地方，用 `Icon.SVG(options, hovered)` 取静止状态或悬停结束状态的 `*ui.SVG`（不含投影）。
+| 字段 | 作用 |
+|---|---|
+| `Size` | 画布边长，单位 DIP，默认 24。 |
+| `Color` | 主色，默认 `duotone.DefaultColor`（#5393FF）。 |
+| `Light` | 浅色调，上游是主色与白色 40% 混合；不设置时沿用。 |
+| `Hovered`、`Still`、`Label` | 同面性。 |
+
+### 线性：`line.Options`
+
+| 字段 | 作用 |
+|---|---|
+| `Size` | 画布边长，单位 DIP，默认 24。 |
+| `Color` | 线条颜色，默认 `line.DefaultColor`（#5393FF）。 |
+| `Variant` | `line.Outline`（单色）、`line.Duo`（内部件浅色）、`line.Fill`（闭合图形填充）或 `line.Tint`（浅色块上叠深色线条）。 |
+| `Stroke` | 线宽（画布单位），默认 2。几何形状只有 1.5、2、2.5 三档，落在两档之间的线宽用最近的那套形状，线条本身按所给宽度绘制。 |
+| `Light`、`Fill`、`Background` | 两种浅色调，以及它们向哪种底色混合（默认白色）。 |
+| `Hovered`、`Still`、`Label` | 同面性。 |
+
+三套风格的动画都遵循 MyGo 的「减少动态效果」设置。
+
+菜单图标、托盘图标这类只接受 SVG、不接受元素的地方，用 `Icon.SVG(options, hovered)` 取图标自身颜色、静止状态或悬停结束状态的 `*ui.SVG`。
+
+### 按名称查找
+
+`all` 包列出三套风格的全部图标，适合图库和选择器。`Browse` 把一套风格的图标统一成同一种类型返回（图库就是靠它在风格间切换），`Lookup` 跨风格查找，`Names` 列出某一套的 id，`Counts` 报告各套的数量：
+
+```go
+for _, f := range all.Lookup("folder") {
+	switch f.Style {
+	case all.Layered:
+		f.Layered.View(c, kubai.Options{Size: 24})
+	case all.TwoTone:
+		f.TwoToneIcon.View(c, duotone.Options{Size: 24})
+	case all.LineStyle:
+		f.LineIcon.View(c, line.Options{Size: 24})
+	}
+}
+```
+
+```go
+for _, e := range all.Browse(all.LineStyle) {
+	e.Line().View(c, line.Options{Size: 24}) // 该风格自己的类型
+}
+```
+
+同一个图标不一定三套都有：面性套有另外两套没有的角标和斜杠组合版，双色和线性套各自收录的范围也不同。导入 `all` 会把所有图标都保留进可执行文件。
 
 ### 二进制体积
 
-没用到的图标不会进入可执行文件。一个基础图标和它的组合版共用一块压缩数据，中位数 1.2 KB，最大不到 16 KB，第一次显示其中任意一个时才解码。`all` 包按名称列出全部图标，适合图库和选择器；导入它会保留所有图标，实测让测试程序增大了 3.3 MB。
+没用到的图标不会进入可执行文件：程序没有点名的图标，链接器会整个丢掉。一个面性基础图标和它的组合版共用一块压缩数据，中位数 1.2 KB；一个双色图标约 1.3 KB，一个线性图标约 1.8 KB。第一次显示其中任意一个时才解码。
 
 ## 图库
-
-[在浏览器里试用](https://kubai.yldm.ai/)：图库示例编译成 WebAssembly，由 MyGo 绘制，和桌面版一样，下载约 5.5 MB。也可以在本机运行原生版：
 
 ```sh
 go run github.com/yldm-tech/mygo-kubai-icons/examples/gallery@latest
 ```
 
-默认只显示基础图标，带角标和斜杠的版本在各自的详情里；搜索时包含全部版本，关掉开关可以在网格里显示全部。可以按分类浏览、按名称搜索（也支持中文名，见 `all.Entry.Zh`），选主色、清透风格和尺寸，悬停播放动画。可见的图标还会依次自动播放；用点击、轻点或方向键选中图标时也会播放一次。点击图标可以看自动循环演示的大图、按当前设置生成的 Go 代码，以及它带角标和斜杠的各个版本。界面跟随系统或浏览器语言显示中文或英文；系统要求减少动态效果时，图库不会自动播放。网站支持直达链接：[`?icon=folder-plus`](https://kubai.yldm.ai/?icon=folder-plus) 打开某个图标，`?q=文件夹` 带上搜索词，另有 `?soft`、`?size=48`，`?all` 显示全部版本。
+图库展示三套风格，在工具栏里切换：可以按分类浏览、按名称搜索（也支持中文名），选主色和尺寸，悬停播放动画。面性套另有清透风格，线性套另有四种形态和线宽。点击图标可以看自动循环演示的大图，以及按当前设置生成的 Go 代码。界面跟随系统或浏览器语言显示中文或英文；系统要求减少动态效果时不会自动播放。
 
 ![图库示例](.github/assets/gallery.png)
 
 ## 实现原理
 
-上游图标是 JavaScript：每个图标声明自己的图层、静止和悬停两组目标参数，以及一个 `draw()`，根据两组参数之间插值出的数字重新计算几何形状。这里没有把 900 个 `draw()` 逐个翻译成 Go，而是由 `gen/generate.mjs` 沿着每段动画在关键帧处调用上游自己的渲染器，把生成的标记存成带数字槽位的模板。关键帧自适应放置：一个区间会不断二分，直到对其中的数字做线性插值与 `draw()` 实际结果的误差不超过 0.04 个画布单位（48 px 下约 0.06 px）。所以简单的平移只要 5 个关键帧，带阻尼的摇晃大约 40 个。摆动、脉冲这类上游只在进入时播放的动画，返回时另有一条轨道。
+上游图标是 JavaScript，而且三套风格的声明方式各不相同：面性图标声明图层、静止与悬停两组目标参数，以及一个重新计算几何形状的 `draw()`；双色图标用纯数据声明图层，另有一张 `moves` 表；线性图标在三种线宽下声明几何，再加一个弹簧引擎的效果。这里没有把其中任何一种翻译成 Go，而是由 `gen/` 沿每段动画在关键帧处调用上游自己的代码，把生成的标记存成带数字槽位的模板：
 
-运行时，`View` 在绘制时按上游的曲线（460 ms，`cubic-bezier(.22, 1, .36, 1)`）推进进度，分 64 级，动画进行中只请求重绘（`Painter.AnimationFrame`）：图标播放时不会每帧重建整个视图，窗口里内容再多也一样；同一段动画再次播放时还能复用之前画好的位图。然后对槽位插值，用移植过来的上游配色推导算出颜色，再交给 MyGo 的 SVG 渲染器绘制。缓存未命中的一帧，生成加解析约 0.08 ms。
+- `gen/generate.mjs`（面性）调用 `renderInner`，自适应切分标记，误差 0.04 画布单位。
+- `gen/duotone.mjs` 调用 `duoMarkup`，把 `duoPose` 写进去，采样误差 0.004。
+- `gen/line.mjs` 重放 `line-motion.js`：按部件合并各效果的姿态，用 `scalePath` 弯折被缩放的路径，为 scan 和 leaf 加裁剪，并按每种线宽和每种变体分别采样。
+
+运行时，Go 端在关键帧之间插值、解析颜色、重写被弯折的路径，再交给 MyGo 的 SVG 渲染器绘制。动画进行中只请求重绘（`Painter.AnimationFrame`），所以图标播放时不会每帧重建整个视图。
 
 ## 与上游的差异
 
 MyGo 的 SVG 渲染器不画滤镜，也不画文字，因此：
 
-- 投影取自整个图标的剪影（上游只取它标记的部分），模糊后按上游的偏移和不透明度，和图标一起画进同一张位图，每个姿态一张，所以满屏的图标每个只占一张纹理。效果接近，但不完全相同。
+- 面性套的投影取自整个图标的剪影，按上游的偏移和不透明度，和图标一起画进同一张位图，每个姿态一张。效果接近，但不完全相同。
 - 图形顶边那道很淡的内高光省略了。
-- 七个图标（`calendar`、`circle-help`、`languages`、`list-ordered`、`parking`、`quiz`、`spell-check` 及其组合版）里的文字，转换成了 Go Bold 字体的字形轮廓，和上游使用的系统字体略有不同；唯一的中文字「文」是按相同笔画粗细手绘的。
+- 少数面性图标（`calendar`、`circle-help`、`languages`、`list-ordered`、`parking`、`quiz`、`spell-check` 及其组合版）里的文字转成了 Go Bold 字体的字形轮廓；两个中文字「文」「字」按相同笔画粗细手绘。
 - 键盘焦点不会自动触发动画；需要从获得焦点的控件传入 `Hovered`。
-
-想对比两者，可以运行 `internal/compare/compare.sh`：它用上游代码经 `rsvg-convert` 渲染图标，再用本移植经 MyGo 渲染，左右并排输出。
 
 ## 目录结构
 
 | 路径 | 内容 |
 |---|---|
-| `kubai/` | 用户导入的包：运行时（`kubai.go`、`data.go`、`color.go`）和生成的图标（`icons_gen.go`）。 |
-| `all/` | 按名称列出全部图标，供图库和选择器使用。 |
-| `examples/gallery/` | 原生图库示例。 |
-| `site/` | 在 GitHub Pages 上以 WebAssembly 加载图库的页面；由 `.github/workflows/pages.yml` 构建并发布。 |
-| `gen/` | 生成器、字形表和锁定的上游版本。 |
-| `internal/compare/` | 把本移植和上游并排渲染对比的脚本，以及生成动画 GIF 的脚本。 |
-| `internal/brand/` | 用本包绘制 logo 和社交预览图：`go run ./internal/brand`。 |
+| `kubai/` | 面性套：运行时和生成的图标。 |
+| `duotone/` | 双色面性套。 |
+| `line/` | 线性套，`bend.go` 处理被姿态缩放的路径。 |
+| `all/` | 三套风格全部图标按名称索引，供图库和选择器使用。 |
+| `internal/anim/` | 三套风格共用的关键帧与模板机制。 |
+| `examples/gallery/` | 面性套的原生图库示例。 |
+| `gen/` | 三个生成器、字形表和锁定的上游版本。 |
 | `licenses/` | 图标和 Go 字体的许可证。 |
+| `SKILL.md` | 给 AI 助手用的取用规则：选哪套风格、各套的选项、别自己画。不是绘制 skill。 |
 
 ## 重新生成
 
 ```sh
 git clone https://github.com/kubai087/kubai-icons ../kubai-icons
-git -C ../kubai-icons checkout kubai-icons@0.4.1   # 或更新的版本
-node gen/generate.mjs --upstream ../kubai-icons
+git -C ../kubai-icons checkout kubai-icons@0.23.1   # 或更新的版本
+node gen/generate.mjs --upstream ../kubai-icons     # 面性
+node gen/duotone.mjs  --upstream ../kubai-icons     # 双色面性
+node gen/line.mjs     --upstream ../kubai-icons     # 线性
 go test ./...
 ```
 
@@ -132,4 +192,3 @@ go test ./...
 - [Kubai Icons](https://icons.kubai.design/)：原版图标，支持 React、Vue 和 SVG。
 - [MyGo](https://mygo.run/)：用 Go 写桌面应用，可以用原生 UI，也可以用网页前端。
 - [Awesome MyGo](https://awesomemygo.dev/)：收录用 MyGo 开发的应用、UI 组件、插件和文档。
-- [AI Logo](https://ailogo.yldm.ai/)：AI 和各类服务的品牌图标，支持 React、Go 和 CDN。

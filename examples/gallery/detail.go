@@ -1,15 +1,14 @@
 package main
 
 import (
-	"fmt"
 	"strings"
 
 	"github.com/egoist/mygo/ui"
 	"github.com/yldm-tech/mygo-kubai-icons/all"
-	"github.com/yldm-tech/mygo-kubai-icons/kubai"
 )
 
-// detail shows the chosen icon: large, its names, the Go code that shows it as the toolbar sets it, and the other versions of its base icon.
+// detail shows the chosen icon: large, its names, the Go code that shows it as the toolbar sets
+// it, and the other versions of its base icon where its style has them.
 func (g *gallery) detail(c *ui.Context, w words) {
 	t := c.Theme()
 	e, ok := g.chosen()
@@ -17,26 +16,19 @@ func (g *gallery) detail(c *ui.Context, w words) {
 		ui.Column(c).Padding(20).Gap(16).Children(func() {
 			if !ok {
 				ui.Column(c).Gap(14).Padding(40, 8).Center().Children(func() {
-					kubai.Shapes().View(c, kubai.Options{Size: 72, Color: accents[g.accent].color, Variant: kubai.Variant(g.variant), Hovered: g.demo(c, "", false), Still: true})
 					ui.Text(c, w.pick).FontSize(13).TextColor(t.TextMuted).Wrap()
 				})
 				return
 			}
-			ic := e.Icon()
 
 			ui.Column(c).Gap(4).Children(func() {
 				ui.Text(c, w.label(e)).FontSize(18).Bold().Wrap()
-				ui.Text(c, w.categoryName(e.Category)).FontSize(12).TextColor(t.TextMuted)
+				ui.Text(c, g.subtitle(w, e)).FontSize(12).TextColor(t.TextMuted)
 			})
 
 			stage := ui.Column(c).Height(220).Center().Gap(14).Radius(14).Background(t.Background).Border(1, t.Border)
 			stage.Children(func() {
-				o := g.options()
-				o.Size = 112
-				o.Hovered = g.demo(c, e.Name, stage.Hovered())
-				o.Active = g.active
-				o.Label = w.label(e)
-				ic.View(c, o)
+				g.drawActive(c, e, 112, g.demo(c, e.Name, stage.Hovered()), g.active)
 				hint := w.previewDemo
 				switch prefs := c.Preferences(); {
 				case prefs.ReduceMotion:
@@ -46,7 +38,7 @@ func (g *gallery) detail(c *ui.Context, w words) {
 				}
 				ui.Text(c, hint).FontSize(11).TextColor(t.TextMuted)
 			})
-			if ic.Tap() {
+			if g.taps(e) {
 				ui.Toggle(c, &g.active, w.active)
 			}
 
@@ -61,11 +53,14 @@ func (g *gallery) detail(c *ui.Context, w words) {
 					})
 				}
 				row(w.name, e.Name, true)
-				row(w.function, "kubai."+e.GoName+"()", true)
-				row(w.inCategory, w.categoryName(e.Category), false)
+				row(w.function, packageName(e.Style)+"."+e.GoName+"()", true)
+				if needsCategory(e.Style) && e.Category != "" {
+					row(w.inCategory, w.categoryName(e.Category), false)
+				}
+				row(w.style, w.styleLabel(e.Style), false)
 			})
 
-			code := g.code(e, ic)
+			code := g.code(e)
 			ui.Column(c).Gap(8).Children(func() {
 				ui.Row(c).AlignItems(ui.Center).Children(func() {
 					ui.Text(c, w.code).FontSize(12).Bold()
@@ -104,10 +99,7 @@ func (g *gallery) detail(c *ui.Context, w words) {
 								g.choose(v.Name)
 							}
 							cell.Children(func() {
-								o := g.options()
-								o.Size = 28
-								o.Hovered = cell.Hovered()
-								v.Icon().View(c, o)
+								g.draw(c, v, 28, cell.Hovered())
 							})
 						}
 					})
@@ -117,36 +109,28 @@ func (g *gallery) detail(c *ui.Context, w words) {
 	})
 }
 
-// code is the Go call that shows the icon with the toolbar's settings, leaving out the defaults.
-func (g *gallery) code(e all.Entry, ic *kubai.Icon) string {
-	var opts []string
-	if g.size != 24 {
-		opts = append(opts, fmt.Sprintf("Size: %.0f", g.size))
+// subtitle is the line under the icon's name: its category in the styles that name one, then
+// the style's name.
+func (g *gallery) subtitle(w words, e all.StyleEntry) string {
+	var parts []string
+	if needsCategory(e.Style) && e.Category != "" {
+		parts = append(parts, w.categoryName(e.Category))
 	}
-	if g.accent != 0 {
-		c := accents[g.accent].color
-		opts = append(opts, fmt.Sprintf(`Color: ui.Hex("#%02X%02X%02X")`, c.R, c.G, c.B))
-	}
-	if g.variant == 1 {
-		opts = append(opts, "Variant: kubai.Soft")
-	}
-	if ic.Tone() != "" {
-		opts = append(opts, "SemanticBadge: true")
-	}
-	if ic.Tap() && g.active {
-		opts = append(opts, "Active: true")
-	}
-	// The call breaks after the icon so that each line fits the panel, whatever the icon's name.
-	if len(opts) == 0 {
-		return fmt.Sprintf("kubai.%s().\n\tView(c, kubai.Options{})", e.GoName)
-	}
-	return fmt.Sprintf("kubai.%s().\n\tView(c, kubai.Options{\n\t\t%s,\n\t})", e.GoName, strings.Join(opts, ",\n\t\t"))
+	parts = append(parts, w.styleLabel(e.Style))
+	return strings.Join(parts, " · ")
 }
 
-// versions lists the base icon of e and every composite of it.
-func (g *gallery) versions(e all.Entry) []all.Entry {
-	var out []all.Entry
-	for _, v := range all.Entries {
+// versions lists the base icon of e and every composite of it, which only the layered set has:
+// the other two styles list the icon alone.
+func (g *gallery) versions(e all.StyleEntry) []all.StyleEntry {
+	if e.Style != all.Layered {
+		return []all.StyleEntry{e}
+	}
+	if g.browse == nil || g.browseStyle != g.style {
+		g.browse, g.browseStyle = all.Browse(all.Style(g.style)), g.style
+	}
+	var out []all.StyleEntry
+	for _, v := range g.browse {
 		if v.Base == e.Base {
 			out = append(out, v)
 		}

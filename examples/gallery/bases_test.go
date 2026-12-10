@@ -14,7 +14,7 @@ import (
 // TestStartsOnBases checks that the grid starts on every base icon and nothing else.
 func TestStartsOnBases(t *testing.T) {
 	bases := 0
-	for _, e := range all.Entries {
+	for _, e := range all.Browse(all.Layered) {
 		if e.Name == e.Base {
 			bases++
 		}
@@ -34,11 +34,11 @@ func TestStartsOnBases(t *testing.T) {
 func TestSearchFindsVersions(t *testing.T) {
 	g := newGallery()
 	g.query = "folder-plus"
-	if !slices.ContainsFunc(g.filtered(), func(e all.Entry) bool { return e.Name == "folder-plus" }) {
+	if !slices.ContainsFunc(g.filtered(), func(e all.StyleEntry) bool { return e.Name == "folder-plus" }) {
 		t.Fatal("a search for folder-plus does not find it")
 	}
 	g.query = ""
-	if slices.ContainsFunc(g.filtered(), func(e all.Entry) bool { return e.Name == "folder-plus" }) {
+	if slices.ContainsFunc(g.filtered(), func(e all.StyleEntry) bool { return e.Name == "folder-plus" }) {
 		t.Fatal("folder-plus stays in the grid of bases once the search is cleared")
 	}
 }
@@ -47,7 +47,7 @@ func TestSearchFindsVersions(t *testing.T) {
 func TestFooterCountsBases(t *testing.T) {
 	tt := ui.NewTesterWith(newGallery().view, 1280, 820, ui.TesterOptions{})
 	tt.SetLocale("en")
-	want := fmt.Sprintf(english.countBases, len(newGallery().filtered()), len(all.Entries))
+	want := fmt.Sprintf(english.countBases, len(newGallery().filtered()), len(all.Browse(all.Layered)))
 	if !slices.ContainsFunc(tt.Texts(), func(s string) bool { return strings.Contains(s, want) }) {
 		t.Fatalf("no %q in the footer; texts: %q", want, tt.Texts())
 	}

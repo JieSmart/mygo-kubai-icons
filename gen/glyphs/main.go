@@ -1,4 +1,4 @@
-// Command glyphs writes gen/glyphs.json, the outlines gen/generate.mjs turns the text of a few icons into, since MyGo does not draw SVG text. Latin letters, digits and punctuation come from Go Bold (golang.org/x/image/font/gofont, BSD licensed); 文, which it lacks, is drawn here in strokes of the same weight.
+// Command glyphs writes gen/glyphs.json, the outlines gen/generate.mjs turns the text of a few icons into, since MyGo does not draw SVG text. Latin letters, digits and punctuation come from Go Bold (golang.org/x/image/font/gofont, BSD licensed); the Han characters it lacks (文, 字), it is drawn here in strokes of the same weight.
 //
 //	go run ./gen/glyphs > gen/glyphs.json
 //
@@ -66,7 +66,8 @@ func main() {
 		out[string(r)] = glyph{Advance: num(adv), D: d.String()}
 	}
 	out[" "] = glyph{Advance: 280}
-	out["文"] = wen()
+	out["文"] = stroked(wen)
+	out["字"] = stroked(zi)
 	enc := json.NewEncoder(os.Stdout)
 	enc.SetIndent("", "\t")
 	if err := enc.Encode(out); err != nil {
@@ -74,15 +75,39 @@ func main() {
 	}
 }
 
-// wen draws 文 in strokes about as heavy as Go Bold's stems: a dot, a bar, and two falling strokes that bend as they leave the bar and cross below it.
-func wen() glyph {
-	const w = 120
-	strokes := [][][2]float64{
+// The Han characters upstream's icons put in a <text>, drawn as polylines of even weight. Each is a list of strokes in thousandths of an em, the baseline at y=0 and y growing down.
+
+// wen is 文: a dot, a bar, and two falling strokes that bend as they leave the bar and cross below it.
+func wen() [][][2]float64 {
+	return [][][2]float64{
 		{{500, -840}, {530, -730}},            // dot
 		{{70, -610}, {930, -610}},             // bar
 		{{650, -610}, {560, -330}, {110, 30}}, // falling left
 		{{330, -610}, {440, -330}, {910, 30}}, // falling right
 	}
+}
+
+// zi is 字: a roof with its dot, then the horizontal, the hook, and the vertical of 子 below it.
+func zi() [][][2]float64 {
+	return [][][2]float64{
+		{{500, -880}, {540, -770}},                           // dot, as on 文
+		{{300, -700}, {300, -660}, {700, -660}, {700, -700}}, // roof's flat top
+		{{300, -700}, {120, -470}},                           // roof's left slope
+		{{700, -700}, {880, -470}},                           // roof's right slope
+		{{180, -470}, {820, -470}},                           // the horizontal under the roof
+		{{470, -470}, {470, -170}, {430, -110}, {250, -110}}, // the vertical of 子, hooked left
+		{{760, -360}, {240, -360}},                           // the long horizontal of 子
+	}
+}
+
+// stroked turns polylines into one path of outlined strokes, w thousandths of an em wide.
+func stroked(char func() [][][2]float64) glyph {
+	return glyph{Advance: 1000, D: outline(char())}
+}
+
+// outline draws each stroke of a char as a filled band w wide, so that a stroke of the same weight reads as a stem of Go Bold.
+func outline(strokes [][][2]float64) string {
+	const w = 120
 	var d strings.Builder
 	for _, s := range strokes {
 		for i := 1; i < len(s); i++ {
@@ -93,7 +118,7 @@ func wen() glyph {
 			fmt.Fprintf(&d, "M%s %sL%s %sL%s %sL%s %sZ", g(a[0]+nx), g(a[1]+ny), g(z[0]+nx), g(z[1]+ny), g(z[0]-nx), g(z[1]-ny), g(a[0]-nx), g(a[1]-ny))
 		}
 	}
-	return glyph{Advance: 1000, D: d.String()}
+	return d.String()
 }
 
 func g(v float64) string { return fmt.Sprint(math.Round(v*10) / 10) }
