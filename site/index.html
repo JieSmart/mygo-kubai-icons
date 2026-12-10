@@ -9,22 +9,22 @@
     <meta name="theme-color" content="#14161B" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/png" href="logo.png" />
     <link rel="apple-touch-icon" href="logo.png" />
-    <link rel="canonical" href="https://kubai.yldm.ai/" />
+    <link rel="canonical" href="https://home.jiedev.cn/mygo-kubai-icons/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Kubai Icons for MyGo" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="zh_CN" />
-    <meta property="og:url" content="https://kubai.yldm.ai/" />
+    <meta property="og:url" content="https://home.jiedev.cn/mygo-kubai-icons/" />
     <meta property="og:title" content="Kubai Icons for MyGo" />
     <meta property="og:description" content="3,136 icons that move on hover, for MyGo native UI, drawn by MyGo itself." />
-    <meta property="og:image" content="https://kubai.yldm.ai/social-preview.png" />
+    <meta property="og:image" content="https://home.jiedev.cn/mygo-kubai-icons/social-preview.png" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="640" />
     <meta property="og:image:alt" content="Kubai Icons for MyGo: rows of soft blue icons, drawn by MyGo native UI" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Kubai Icons for MyGo" />
     <meta name="twitter:description" content="3,136 icons that move on hover, for MyGo native UI, drawn by MyGo itself." />
-    <meta name="twitter:image" content="https://kubai.yldm.ai/social-preview.png" />
+    <meta name="twitter:image" content="https://home.jiedev.cn/mygo-kubai-icons/social-preview.png" />
     <meta name="twitter:image:alt" content="Kubai Icons for MyGo: rows of soft blue icons, drawn by MyGo native UI" />
     <link rel="sitemap" type="application/xml" href="sitemap.xml" />
     <script type="application/ld+json">
@@ -33,8 +33,8 @@
         "@type": "SoftwareSourceCode",
         "name": "Kubai Icons for MyGo",
         "description": "3,136 icons that move on hover, for MyGo native UI in Go: a port of Kubai Icons that MyGo draws itself, with no web view.",
-        "url": "https://kubai.yldm.ai/",
-        "image": "https://kubai.yldm.ai/social-preview.png",
+        "url": "https://home.jiedev.cn/mygo-kubai-icons/",
+        "image": "https://home.jiedev.cn/mygo-kubai-icons/social-preview.png",
         "codeRepository": "https://github.com/JieSmart/mygo-kubai-icons",
         "isBasedOn": "https://icons.kubai.design/",
         "programmingLanguage": "Go",
@@ -68,11 +68,12 @@
     <main id="loader">
       <img src="logo.png" alt="" />
       <h1>Kubai Icons for MyGo</h1>
-      <p class="tagline" id="tagline">3,136 icons that move on hover, drawn by MyGo native UI</p>
+      <p class="tagline" id="tagline">5,388 icons in three styles that move on hover, drawn by MyGo native UI</p>
       <div class="bar" role="progressbar" aria-label="Loading the gallery"><div id="bar"></div></div>
       <p id="status">Loading the gallery…</p>
       <section class="about" id="about">
-        <p id="about-text">Kubai Icons for MyGo brings the 3,136 icons of <a href="https://icons.kubai.design/">Kubai Icons</a> to <a href="https://github.com/egoist/mygo">MyGo</a> native UI in Go. A folder opens, an envelope unseals, a calendar turns to the next day: each icon moves on hover, and MyGo draws it itself, with no web view. Pick a colour, the soft look and a size, and copy the Go code. An unofficial port; the icons are MIT licensed.</p>
+        <p id="about-text">Kubai Icons for MyGo brings the 5,388 icons of <a href="https://icons.kubai.design/">Kubai Icons</a>, in its three styles, to <a href="https://github.com/egoist/mygo">MyGo</a> native UI in Go. A folder opens, an envelope unseals, a calendar turns to the next day: each icon moves on hover, and MyGo draws it itself, with no web view. Pick a style, a colour and a size, and copy the Go code. An unofficial port; the icons are MIT licensed.</p>
+        <p id="fork-note">A fork of <a href="https://github.com/yldm-tech/mygo-kubai-icons">yldm-tech/mygo-kubai-icons</a>, which holds the runtime this one grew from. It exists because that repository covered only the layered style, at kubai-icons 0.4.1; this one adds the two-tone and line styles, regenerates all three from 0.23.1, and moves to MyGo v0.11.1. <a href="https://github.com/JieSmart/mygo-kubai-icons/blob/main/NOTICE.md">Notice and credits</a>.</p>
         <p><code>go get github.com/JieSmart/mygo-kubai-icons@latest</code></p>
         <p><a href="https://github.com/JieSmart/mygo-kubai-icons">GitHub</a> · <a href="https://pkg.go.dev/github.com/JieSmart/mygo-kubai-icons/kubai">pkg.go.dev</a> · <a href="https://github.com/JieSmart/mygo-kubai-icons/releases">Releases</a></p>
         <p><span id="related">Related</span>: <a href="https://icons.kubai.design/">Kubai Icons</a> · <a href="https://mygo.run/">MyGo</a> · <a href="https://awesomemygo.dev/">Awesome MyGo</a> · <a href="https://ailogo.yldm.ai/">AI Logo</a></p>
@@ -84,12 +85,23 @@
       // The page speaks Chinese to a browser that prefers it, as the gallery does (it follows the same languages through MyGo).
       const zh = /^zh/i.test(navigator.languages?.[0] || navigator.language || "")
       const say = zh
-        ? { tagline: "3,136 个悬停会动的图标，由 MyGo 原生 UI 绘制", about: "把 Kubai Icons 的 3,136 个图标搬到 Go 语言的 MyGo 原生 UI：文件夹打开，信封拆开，日历翻到第二天，每个图标悬停时都会动，全部由 MyGo 自己绘制，不用 WebView。可以选颜色、清透风格和尺寸，复制 Go 代码。非官方移植，图标采用 MIT 协议。", related: "友链", loading: "正在加载图库", starting: "正在启动…", failed: "图库加载失败：", repo: "查看仓库" }
-        : { tagline: "3,136 icons that move on hover, drawn by MyGo native UI", loading: "Loading the gallery", starting: "Starting…", failed: "The gallery did not load: ", repo: "See the repository" }
+        ? { tagline: "三套风格共 5,388 个悬停会动的图标，由 MyGo 原生 UI 绘制", about: "把 Kubai Icons 的三套风格共 5,388 个图标搬到 Go 语言的 MyGo 原生 UI：文件夹打开，信封拆开，日历翻到第二天，每个图标悬停时都会动，全部由 MyGo 自己绘制，不用 WebView。可以选风格、颜色和尺寸，复制 Go 代码。非官方移植，图标采用 MIT 协议。", fork: ["这是 ", " 的分支，运行时来自原仓库。另建一份的原因是：原仓库只做了面性一套，停在 kubai-icons 0.4.1；这里补齐双色面性和线性，三套都重新生成到 0.23.1，并对齐 MyGo v0.11.1。完整说明与致谢见 ", "。"], related: "友链", loading: "正在加载图库", starting: "正在启动…", failed: "图库加载失败：", repo: "查看仓库" }
+        : { tagline: "5,388 icons in three styles that move on hover, drawn by MyGo native UI", loading: "Loading the gallery", starting: "Starting…", failed: "The gallery did not load: ", repo: "See the repository" }
       if (zh) document.documentElement.lang = "zh-CN"
       document.getElementById("tagline").textContent = say.tagline
       if (say.about) document.getElementById("about-text").textContent = say.about
       if (say.related) document.getElementById("related").textContent = say.related
+      if (say.fork) {
+        // Keep the links to the original repository and to the notice.
+        const note = document.getElementById("fork-note")
+        const origin = note.querySelector("a[href*='yldm-tech']").cloneNode(true)
+        const notice = note.querySelector("a[href*='NOTICE']").cloneNode(true)
+        if (zh) {
+          origin.textContent = "yldm-tech/mygo-kubai-icons"
+          notice.textContent = "说明与致谢"
+        }
+        note.replaceChildren(say.fork[0], origin, say.fork[1], notice, say.fork[2])
+      }
       const status = document.getElementById("status")
       const bar = document.getElementById("bar")
       const mb = (n) => (n / 1048576).toFixed(1)
@@ -106,7 +118,7 @@
         return args
       }
 
-      // The module is published gzip-compressed and inflated here, so the download stays about 5.5 MB whether or not the host compresses it. Counting the compressed bytes as they arrive drives the progress bar.
+      // The module is published gzip-compressed and inflated here, so the download stays about 10 MB whether or not the host compresses it. Counting the compressed bytes as they arrive drives the progress bar.
       async function load() {
         const res = await fetch("gallery.wasm.gz")
         if (!res.ok) throw new Error(`gallery.wasm.gz: HTTP ${res.status}`)

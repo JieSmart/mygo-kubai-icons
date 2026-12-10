@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kubai.yldm.ai/sitemap.xml
+Sitemap: https://home.jiedev.cn/mygo-kubai-icons/sitemap.xml

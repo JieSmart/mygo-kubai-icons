@@ -24,6 +24,14 @@
 
 这是非官方移植。Kubai Icons 由 Kubai087 设计，图标以 MIT 协议发布，Kubai 这个名字归原作者所有。
 
+### 为什么另建一个
+
+本仓库是 [yldm-tech/mygo-kubai-icons](https://github.com/yldm-tech/mygo-kubai-icons) 的分支，
+运行时和生成器都来自原仓库。另建一份有三个原因：原仓库只做了面性一套，且停在 kubai-icons 0.4.1
+（2,901 个图标）；这里补齐了双色面性和线性两套（合计 5,388 个），重新生成到 0.23.1，
+并把模块对齐到 MyGo v0.11.1。模块路径跟着分支走，`go get` 不会拿到旧的那份。
+完整说明与致谢见 [NOTICE.md](NOTICE.md)。
+
 ## 安装
 
 ```sh

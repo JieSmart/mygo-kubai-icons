@@ -24,6 +24,15 @@ Together that is 5,388 icons, all generated from [kubai087/kubai-icons](https://
 
 This is an unofficial port. Kubai Icons is designed by Kubai087; the icons are MIT licensed, and the Kubai name is theirs.
 
+### Why this fork exists
+
+This repository is a fork of [yldm-tech/mygo-kubai-icons](https://github.com/yldm-tech/mygo-kubai-icons),
+which is where the runtime and the generators came from. The fork exists for three reasons: the
+original covered only the layered style and stopped at kubai-icons 0.4.1 (2,901 icons), this one
+adds the two-tone and line styles (5,388 icons in all), regenerates them from 0.23.1, and moves the
+module to MyGo v0.11.1. The module path follows the fork, so `go get` never resolves to the older
+copy. See [NOTICE.md](NOTICE.md) for the full account and the credits.
+
 ## Install
 
 ```sh
