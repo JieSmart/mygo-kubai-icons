@@ -16,7 +16,7 @@ English · [简体中文](README.zh-CN.md)
 |---|---|---|---|
 | Layered | `kubai` | 3,136 | The colour set: the accent at full strength, white marks, a drop shadow, and each base icon's badged and slashed composites. A 31-unit canvas. |
 | Two-tone | `duotone` | 808 | Solid icons on a 16-unit grid: a light body with accents in the primary colour. |
-| Line | `line` | 1,444 | Strokes on a 24-unit grid after SF Symbols, each at strokes 1.5, 2 and 2.5 and in four variants. |
+| Line | `line` | 1,444 | Strokes on a 24-unit grid after SF Symbols, in four variants. The line width is drawn as asked, any value above 0. |
 
 Together that is 5,388 icons, all generated from [kubai087/kubai-icons](https://github.com/kubai087/kubai-icons) 0.23.1.
 
@@ -95,7 +95,7 @@ Names follow upstream's ids in MixedCaps: `folder-plus` is `FolderPlus`, `wifi-o
 | `Size` | Side of the canvas in DIPs, 24 by default. |
 | `Color` | The lines' colour, `line.DefaultColor` (#5393FF) by default. |
 | `Variant` | `line.Outline` (one colour), `line.Duo` (inner parts in a light tone), `line.Fill` (closed shapes filled) or `line.Tint` (dark lines over light areas). |
-| `Stroke` | Line width in canvas units, 2 by default. The geometry comes at 1.5, 2 and 2.5; a width between them draws the nearest of those shapes with the stroke itself at the width given. |
+| `Stroke` | Line width in canvas units, any value above 0, 2 by default. The line is drawn at the width asked for: 1, 1.25, 1.75, 2.25 and 3 are each their own width, not snapped to steps. Upstream keeps the shapes at 1.5, 2 and 2.5, so a width between them uses the nearest of those shapes with the stroke at the width given. |
 | `Light`, `Fill`, `Background` | The two tones and what they are mixed toward (white by default). |
 | `Hovered`, `Still`, `Label` | As in the layered set. |
 

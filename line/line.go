@@ -8,8 +8,9 @@
 //		ui.Text(c, "Documents")
 //	})
 //
-// A line icon's geometry depends on its stroke, so the icons come at strokes 1.5, 2 and 2.5;
-// any other stroke draws with the nearest of them. Four variants share one motion: Outline in
+// A line icon's geometry depends on its stroke, so upstream keeps the shapes at strokes 1.5, 2
+// and 2.5; the stroke itself is drawn at the width asked for, and a width between the snapshots
+// uses the nearest shape with the stroke at the width given. Four variants share one motion: Outline in
 // one colour, Duo with inner parts in a light tone, Fill with closed shapes filled, and Tint
 // with dark lines over light areas.
 //
@@ -69,9 +70,10 @@ type Options struct {
 	Color ui.Color
 	// Variant is the look, Outline by default.
 	Variant Variant
-	// Stroke is the line width in canvas units, any width above 0, 2 by default. The geometry
-	// comes at 1.5, 2 and 2.5, and a width between them draws the nearest of those shapes with
-	// the stroke itself at the width given.
+	// Stroke is the line width in canvas units, any width above 0, 2 by default; the line is
+	// drawn at the width asked for, not snapped to a set of steps. Upstream keeps the shapes at
+	// 1.5, 2 and 2.5, so a width between them uses the nearest shape with the stroke at the
+	// width given.
 	Stroke float32
 	// Light replaces the light tone of Duo and Tint, the lines' colour mixed 42% toward white
 	// upstream; unset keeps that.
