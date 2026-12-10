@@ -10,12 +10,21 @@ permissions:
 
 jobs:
   test:
-    runs-on: macos-latest
+    # MyGo draws text through Pango on Linux and CoreText on macOS; both are used only for the
+    # text the tests read back, and Pango's libraries are quicker to come by than a macOS
+    # runner, which can queue for a long time on a busy day.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+      - name: Text libraries MyGo loads at run time
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            libpango-1.0-0 libpangocairo-1.0-0 libcairo2 libfontconfig1 libharfbuzz0b \
+            fonts-dejavu-core
       - name: gofmt
         run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
       - run: go vet ./...
