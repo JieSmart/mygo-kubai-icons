@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/JieSmart/mygo-kubai-icons/internal/anim"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -34,12 +35,12 @@ type Options struct {
 	// Size is the side of the icon's canvas in DIPs; 24 when 0.
 	Size float32
 	// Color is the icon's primary colour, currentColor upstream; DefaultColor when zero.
-	Color ui.Color
+	Color style.Color
 	// Light replaces the light tone, the primary at 40% over white upstream; unset keeps that.
-	Light ui.Color
-	// Hovered plays the hover motion as if the pointer were over the icon, so that a parent
-	// such as a button can drive it.
-	Hovered bool
+	Light style.Color
+	// Hovered drives the hover motion from the app, so that a parent such as a button can play
+	// it. Nil follows the pointer over the icon itself.
+	Hovered ui.Reader[bool]
 	// Still keeps the icon at rest whatever the pointer does; Hovered still moves it.
 	Still bool
 	// Label names the icon for assistive technology; without one it is a decoration.
@@ -47,7 +48,7 @@ type Options struct {
 }
 
 // DefaultColor is the primary icons take when Options.Color is unset.
-var DefaultColor = ui.Hex("#5393FF")
+var DefaultColor = style.Hex("#5393FF")
 
 // In and Back are the curves of the hover motion, upstream's cubic-bezier(.34, 1.56, .64, 1)
 // with its slight overshoot, and of the way back, cubic-bezier(.33, 1, .68, 1).
@@ -107,11 +108,13 @@ const (
 	tokPrim  = "currentColor"
 )
 
-func pack(c ui.Color) uint32 { return uint32(c.R)<<24 | uint32(c.G)<<16 | uint32(c.B)<<8 | uint32(c.A) }
+func pack(c style.Color) uint32 {
+	return uint32(c.R)<<24 | uint32(c.G)<<16 | uint32(c.B)<<8 | uint32(c.A)
+}
 
 // filled returns the icon's templates with every colour token replaced by a colour, resolved
 // once per accent pair.
-func (ic *Icon) filled(c, l ui.Color) *filled {
+func (ic *Icon) filled(c, l style.Color) *filled {
 	k := fillKey{pack(c), pack(l)}
 	ic.mu.Lock()
 	f := ic.fills[k]
@@ -119,9 +122,9 @@ func (ic *Icon) filled(c, l ui.Color) *filled {
 	if f != nil {
 		return f
 	}
-	if l == (ui.Color{}) {
+	if !l.IsSet() {
 		// color-mix(in srgb, currentColor 40%, #fff): 40 parts primary, 60 white.
-		l = c.Mix(ui.Hex("#FFFFFF"), 0.6)
+		l = c.Mix(style.Hex("#FFFFFF"), 0.6)
 	}
 	prim, light, badge := hexOf(c), hexOf(l), hexOf(c)
 	f = &filled{tp: make([]anim.Template, len(ic.templates)), rests: make([]string, len(ic.templates))}
@@ -154,7 +157,7 @@ func resolve(s, prim, light, badge string) string {
 }
 
 // frame returns the SVG of the icon at hover progress v, in the colours of c and l.
-func (ic *Icon) frame(c, l ui.Color, v float64) *ui.SVG {
+func (ic *Icon) frame(c, l style.Color, v float64) *ui.SVG {
 	k := frameKey{pack(c), pack(l), uint16(v*1024 + 0.5)}
 	ic.mu.Lock()
 	s := ic.frames[k]
@@ -185,7 +188,7 @@ const svgHead = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" wid
 const bitmapMax = 96
 
 // bitmap returns the icon drawn at a moment of its motion, px device pixels square.
-func (ic *Icon) bitmap(c, l ui.Color, v float64, px int) *ui.Bitmap {
+func (ic *Icon) bitmap(c, l style.Color, v float64, px int) *ui.Bitmap {
 	k := bitmapKey{pack(c), pack(l), uint16(v*1024 + 0.5), px}
 	ic.mu.Lock()
 	b := ic.bitmaps[k]
@@ -208,7 +211,7 @@ func (ic *Icon) bitmap(c, l ui.Color, v float64, px int) *ui.Bitmap {
 // ui.Image, a menu or a tray icon.
 func (ic *Icon) SVG(o Options, hovered bool) *ui.SVG {
 	c := o.Color
-	if c == (ui.Color{}) {
+	if !c.IsSet() {
 		c = DefaultColor
 	}
 	v := 0.0
@@ -218,22 +221,33 @@ func (ic *Icon) SVG(o Options, hovered bool) *ui.SVG {
 	return ic.frame(c, o.Light, v)
 }
 
-// View shows the icon, o.Size DIPs square, moving on hover.
-func (ic *Icon) View(c *ui.Context, o Options) ui.Element {
+// View shows the icon, o.Size DIPs square, moving on hover. The motion lives in the element, so
+// the view runs once: give ic its own icon where icons come and go, as a ui.For row does.
+func (ic *Icon) View(o Options) ui.Element {
 	size := o.Size
 	if size <= 0 {
 		size = 24
 	}
-	box := ui.Box(c).Size(size, size)
+	box := ui.Box().Style(style.Width(size), style.Height(size))
 	if o.Label != "" {
 		box = box.Label(o.Label)
 	}
-	hovered := o.Hovered || (!o.Still && box.Hovered())
-	now, still := c.Now(), c.Preferences().ReduceMotion
-	v := ui.Local(box, "duotone.hover", func() motion { return newMotion(b2f(hovered), now, ic.duration) })
-	v.toward(b2f(hovered), now, still)
+	pointed := ui.NewSignal(false)
+	if !o.Still && o.Hovered == nil {
+		box = box.OnHover(pointed.Set)
+	}
+	hovered := o.Hovered
+	if hovered == nil {
+		hovered = pointed
+	}
+	c := ui.Current()
+	v := newMotion(false, c.Now(), ic.duration)
+	ui.Effect(func() {
+		v.toward(hovered.Get(), c.Now(), c.Preferences().ReduceMotion)
+		box.Repaint()
+	})
 	col := o.Color
-	if col == (ui.Color{}) {
+	if !col.IsSet() {
 		col = DefaultColor
 	}
 	return box.Draw(ic.painter(col, o.Light, v))
@@ -247,14 +261,15 @@ type motion struct {
 	self     time.Duration // the icon's own duration, going in
 }
 
-func newMotion(to float32, now time.Time, self time.Duration) motion {
-	return motion{from: float64(to), to: float64(to), start: now, self: self}
+func newMotion(on bool, now time.Time, self time.Duration) *motion {
+	v := motion{from: b2f(on), to: b2f(on), start: now, self: self}
+	return &v
 }
 
 // toward heads for to from where the value is now; still, as when the system asks for less
 // motion, puts it there at once.
-func (m *motion) toward(to float32, now time.Time, still bool) {
-	switch t := float64(to); {
+func (m *motion) toward(on bool, now time.Time, still bool) {
+	switch t := b2f(on); {
 	case still:
 		m.from, m.to, m.start = t, t, now
 	case t != m.to:
@@ -263,13 +278,13 @@ func (m *motion) toward(to float32, now time.Time, still bool) {
 }
 
 func (m *motion) at(now time.Time) float64 {
-	v, _ := m.moving(now)
+	v, _ := m.At(now)
 	return v
 }
 
-// moving returns the value at now, and whether it is still on its way. Going in takes the
-// icon's own duration with its overshoot; coming back runs faster and without one.
-func (m *motion) moving(now time.Time) (float64, bool) {
+// At returns the value at now, and whether it is still on its way. Going in takes the icon's own
+// duration with its overshoot; coming back runs faster and without one.
+func (m *motion) At(now time.Time) (float64, bool) {
 	d, e := m.duration(), Back
 	if m.to > 0 {
 		e = In
@@ -295,9 +310,9 @@ func (m *motion) duration() time.Duration {
 }
 
 // painter draws the icon over the box it is given, at the display's resolution.
-func (ic *Icon) painter(c, l ui.Color, hover *motion) func(*ui.Painter, ui.Rect) {
+func (ic *Icon) painter(c, l style.Color, hover *motion) func(*ui.Painter, ui.Rect) {
 	return func(pt *ui.Painter, r ui.Rect) {
-		v, moving := hover.moving(pt.Now())
+		v, moving := hover.At(pt.Now())
 		if moving {
 			pt.AnimationFrame()
 			v = math.Round(v*64) / 64
@@ -308,7 +323,7 @@ func (ic *Icon) painter(c, l ui.Color, hover *motion) func(*ui.Painter, ui.Rect)
 	}
 }
 
-func b2f(b bool) float32 {
+func b2f(b bool) float64 {
 	if b {
 		return 1
 	}
@@ -316,7 +331,7 @@ func b2f(b bool) float32 {
 }
 
 // hexOf writes a colour as the #rrggbb an SVG takes.
-func hexOf(c ui.Color) string {
+func hexOf(c style.Color) string {
 	var b [7]byte
 	b[0] = '#'
 	const digits = "0123456789ABCDEF"

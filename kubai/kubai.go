@@ -2,9 +2,9 @@
 //
 // Each icon is a function returning a shared *Icon; View shows it in a view, animating on hover:
 //
-//	ui.Row(c).Gap(8).Children(func() {
-//		kubai.Folder().View(c, kubai.Options{Size: 24})
-//		ui.Text(c, "Documents")
+//	ui.Row().Style(s.Gap(8)).Children(func() {
+//		kubai.Folder().View(kubai.Options{Size: 24})
+//		ui.Text("Documents")
 //	})
 //
 // The icons are generated from kubai087/kubai-icons (MIT) by gen/generate.mjs, which renders every icon with upstream's own code at keyframes along its motion. Unused icons are left out of the executable.
@@ -16,6 +16,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -34,19 +35,19 @@ type Options struct {
 	// Size is the side of the icon's canvas in DIPs; 24 when 0. The shadow reaches a little past it.
 	Size float32
 	// Color is the accent every colour of the icon derives from; DefaultColor when zero.
-	Color ui.Color
+	Color style.Color
 	// Variant is Color or Soft.
 	Variant Variant
 	// BadgeColor is the ink of a corner badge's disc; each badge's dark grey when zero.
-	BadgeColor ui.Color
+	BadgeColor style.Color
 	// SemanticBadge inks a corner badge in its own meaning's colour, green for add and red for remove, over BadgeColor.
 	SemanticBadge bool
-	// Hovered plays the hover motion as if the pointer were over the icon, so that a parent such as a button can drive it: kubai.Folder().View(c, kubai.Options{Hovered: button.Hovered()}).
-	Hovered bool
+	// Hovered drives the hover motion from the app, so that a parent such as a button can play it: kubai.Folder().View(kubai.Options{Hovered: buttonHovered}), where buttonHovered is a *ui.Signal[bool] set from the button's OnHover. Nil follows the pointer over the icon itself.
+	Hovered ui.Reader[bool]
 	// Still keeps the icon at rest whatever the pointer does; Hovered still moves it.
 	Still bool
 	// Active is the toggled state of an icon a click toggles (Icon.Tap), such as a saved bookmark. Icons that do not toggle ignore it.
-	Active bool
+	Active *ui.Signal[bool]
 	// NoShadow leaves out the drop shadow.
 	NoShadow bool
 	// Label names the icon for assistive technology; without one it is a decoration it does not see.
@@ -245,20 +246,20 @@ func (ic *Icon) pose(v float64, active float64, out bool) pose {
 
 func (ic *Icon) paint(o Options) paint {
 	accent := o.Color
-	if accent == (ui.Color{}) {
+	if !accent.IsSet() {
 		accent = DefaultColor
 	}
 	badge := ""
 	switch {
 	case o.SemanticBadge && ic.tone != "":
 		badge = ic.tone
-	case o.BadgeColor != (ui.Color{}):
+	case o.BadgeColor.IsSet():
 		badge = hexOf(o.BadgeColor)
 	}
 	return newPaint(accent, o.Variant, badge)
 }
 
-func hexOf(c ui.Color) string { return colorRGB(c).hex() }
+func hexOf(c style.Color) string { return colorRGB(c).hex() }
 
 // SVG returns the icon as an SVG in its own colours, at rest or at the end of its hover, without the shadow (MyGo does not draw SVG filters): for ui.Image, a menu or a tray icon. Its viewBox has room for the shadow round the 31-unit canvas, so the artwork fills about 86% of it.
 func (ic *Icon) SVG(o Options, hovered bool) *ui.SVG {
@@ -267,32 +268,48 @@ func (ic *Icon) SVG(o Options, hovered bool) *ui.SVG {
 		v = 1
 	}
 	a := 0.0
-	if o.Active {
+	if o.Active != nil && o.Active.Get() {
 		a = 1
 	}
 	return ic.frame(ic.paint(o), v, a, false)
 }
 
-// View shows the icon, o.Size DIPs square, moving on hover. Give each icon of a view its own key (c.Key) when icons come and go, so that each keeps its motion.
-func (ic *Icon) View(c *ui.Context, o Options) ui.Element {
+// View shows the icon, o.Size DIPs square, moving on hover. The motion lives in the element, so
+// the view runs once: give ic its own icon where icons come and go, as a ui.For row does.
+func (ic *Icon) View(o Options) ui.Element {
 	size := o.Size
 	if size <= 0 {
 		size = 24
 	}
-	box := ui.Box(c).Size(size, size)
+	box := ui.Box().Style(style.Width(size), style.Height(size))
 	if o.Label != "" {
 		box = box.Label(o.Label)
 	}
-	hovered := o.Hovered || (!o.Still && box.Hovered())
-	now, still := c.Now(), c.Preferences().ReduceMotion
-	v := ui.Local(box, "kubai.hover", func() motion { return newMotion(b2f(hovered), now) })
-	v.toward(b2f(hovered), now, still)
-	var a *motion
-	if ic.tap {
-		a = ui.Local(box, "kubai.active", func() motion { return newMotion(b2f(o.Active), now) })
-		a.toward(b2f(o.Active), now, still)
+	c := ui.Current()
+	pointed := ui.NewSignal(false)
+	if !o.Still && o.Hovered == nil {
+		box = box.OnHover(pointed.Set)
 	}
-	return box.Draw(ic.painter(ic.paint(o), v, a, !hovered, !o.NoShadow))
+	hovered := o.Hovered
+	if hovered == nil {
+		hovered = pointed
+	}
+	v := newMotion(false, c.Now())
+	ui.Effect(func() { follow(v, hovered.Get(), c, box) })
+	var a *motion
+	if ic.tap && o.Active != nil {
+		signal := o.Active
+		a = newMotion(false, c.Now())
+		ui.Effect(func() { follow(a, signal.Get(), c, box) })
+	}
+	return box.Draw(ic.painter(ic.paint(o), v, a, !o.NoShadow))
+}
+
+// follow heads the motion toward on, and has the element paint again so that the drawing sees
+// where it is.
+func follow(m *motion, on bool, c *ui.Context, box ui.Element) {
+	m.toward(b2f(on), c.Now(), c.Preferences().ReduceMotion)
+	box.Repaint()
 }
 
 // motionSteps is how many steps a motion's frames take from rest to the end of the hover: under a pixel apart even at 112 DIPs, and few enough for an icon's bitmaps to hold every step of the frames a motion shows (bitmapMax).
@@ -304,8 +321,9 @@ type motion struct {
 	start    time.Time
 }
 
-func newMotion(to float32, now time.Time) motion {
-	return motion{from: float64(to), to: float64(to), start: now}
+func newMotion(on bool, now time.Time) *motion {
+	v := motion{from: float64(b2f(on)), to: float64(b2f(on)), start: now}
+	return &v
 }
 
 // toward heads for to from where the value is now; still, as when the system asks for less motion, puts it there at once.
@@ -320,11 +338,12 @@ func (m *motion) toward(to float32, now time.Time, still bool) {
 
 // at returns the value at now, and moving whether it is still on its way.
 func (m *motion) at(now time.Time) float64 {
-	v, _ := m.moving(now)
+	v, _ := m.At(now)
 	return v
 }
 
-func (m *motion) moving(now time.Time) (float64, bool) {
+// At returns the value at now, and moving whether it is still on its way.
+func (m *motion) At(now time.Time) (float64, bool) {
 	if m.from == m.to || Motion.Duration <= 0 {
 		return m.to, false
 	}
@@ -340,14 +359,16 @@ func (m *motion) moving(now time.Time) (float64, bool) {
 }
 
 // painter draws the icon's bitmap over the box it is given, the padded square round it where the shadow falls, at the display's resolution.
-func (ic *Icon) painter(p paint, hover, active *motion, out, shadow bool) func(*ui.Painter, ui.Rect) {
+func (ic *Icon) painter(p paint, hover, active *motion, shadow bool) func(*ui.Painter, ui.Rect) {
 	return func(pt *ui.Painter, r ui.Rect) {
 		now := pt.Now()
-		v, moving := hover.moving(now)
+		v, moving := hover.At(now)
+		// Going back to rest, the icon takes the tracks that play out from the hover.
+		out := hover.to == 0
 		a := 0.0
 		if active != nil {
 			var on bool
-			a, on = active.moving(now)
+			a, on = active.At(now)
 			moving = moving || on
 		}
 		if moving {
@@ -368,7 +389,7 @@ func (ic *Icon) painter(p paint, hover, active *motion, out, shadow bool) func(*
 				if last != nil {
 					pt.Image(last, dst, ui.Contain)
 				}
-				pt.After(time.Millisecond)
+				pt.RepaintAfter(time.Millisecond)
 				return
 			}
 			start := time.Now()

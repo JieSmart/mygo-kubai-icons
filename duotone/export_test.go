@@ -5,12 +5,12 @@ package duotone
 
 import (
 	"github.com/JieSmart/mygo-kubai-icons/internal/anim"
-	"github.com/egoist/mygo/ui"
+	s "github.com/egoist/mygo/style"
 )
 
 // MarkupAt returns the icon's markup at hover progress v in the default colours.
 func (ic *Icon) MarkupAt(v float64) string {
-	f := ic.filled(DefaultColor, ui.Color{})
+	f := ic.filled(DefaultColor, s.Color{})
 	if len(ic.tracks) == 0 {
 		return f.rests[0]
 	}

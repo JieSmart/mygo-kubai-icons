@@ -1,12 +1,12 @@
 ---
 name: mygo-kubai-icons
-description: 在 MyGo（github.com/egoist/mygo）原生 UI 项目里取用 Kubai 图标：三套风格共 5,388 个，悬停有动效，由 MyGo 自己绘制。用户需要界面图标、导航图标、按钮图标、工具栏或菜单图标，或问「这里该放个什么图标」时使用。规则是取用现成图标，不是画新图标。
+description: 在 MyGo（github.com/egoist/mygo）原生 UI 项目里取用 Kubai 图标：三套风格共 5,453 个，悬停有动效，由 MyGo 自己绘制。用户需要界面图标、导航图标、按钮图标、工具栏或菜单图标，或问「这里该放个什么图标」时使用。规则是取用现成图标，不是画新图标。
 metadata:
   version: "1.0.0"
   display_name: "Kubai Icons for MyGo"
   display_name_en: "Kubai Icons for MyGo"
-  description_zh: "从三套现成图标里取一个放进 MyGo 界面：面性 3,136、双色面性 808、线性 1,444，悬停时按图标含义动起来。只取用，不绘制。"
-  description_en: "Puts an existing Kubai icon into a MyGo native UI: 3,136 layered, 808 two-tone, 1,444 line icons, moving on hover. Pick one, do not draw one."
+  description_zh: "从三套现成图标里取一个放进 MyGo 界面：面性 3,168、双色面性 822、线性 1,463，悬停时按图标含义动起来。只取用，不绘制。"
+  description_en: "Puts an existing Kubai icon into a MyGo native UI: 3,168 layered, 822 two-tone, 1,463 line icons, moving on hover. Pick one, do not draw one."
 ---
 
 # Kubai Icons for MyGo
@@ -29,7 +29,7 @@ metadata:
 go get github.com/JieSmart/mygo-kubai-icons@latest
 ```
 
-要求 Go 1.27.3 和 MyGo v0.11.1 以上，与 `go.mod` 一致。图标数据生成自 kubai-icons 0.23.1。
+要求 Go 1.27.3 和 MyGo v1.0.0-beta.15 以上，与 `go.mod` 一致。图标数据生成自 kubai-icons 0.32.0。
 
 ## 先查，再写
 
@@ -65,19 +65,20 @@ for _, e := range all.Browse(all.LineStyle) {
 
 ```go
 import (
+    s "github.com/egoist/mygo/style"
     "github.com/egoist/mygo/ui"
     "github.com/JieSmart/mygo-kubai-icons/kubai"
 )
 
-func sidebar(c *ui.Context) {
-    ui.Row(c).Gap(8).Children(func() {
-        kubai.Folder().View(c, kubai.Options{Size: 24})
-        ui.Text(c, "Documents")
+func sidebar() {
+    ui.Row().Style(s.Gap(8)).Children(func() {
+        kubai.Folder().View(kubai.Options{Size: 24})
+        ui.Text("Documents")
     })
 }
 ```
 
-双色面性 `duotone.Folder().View(c, duotone.Options{Size: 24})`，线性 `line.Folder().View(c, line.Options{Size: 24})`。
+双色面性 `duotone.Folder().View(duotone.Options{Size: 24})`，线性 `line.Folder().View(line.Options{Size: 24})`。
 
 ## 硬性规则
 
@@ -87,16 +88,17 @@ func sidebar(c *ui.Context) {
 
 3. **尺寸只走 `Options.Size`，单位 DIP，默认 24。** 不要在外面套缩放。
 
-4. **父控件驱动悬停用 `Hovered`。** 图标放在按钮里时，指针在按钮上而不是图标上：
+4. **父控件驱动悬停用 `Hovered`。** 图标放在按钮里时，指针在按钮上而不是图标上：把一个信号交给按钮的 `OnHover` 设置，再把它传给图标：
    ```go
-   btn := ui.Button(c, "Save")
-   icon.View(c, kubai.Options{Hovered: btn.Hovered()})
+   hovered := ui.NewSignal(false)
+   ui.Button("Save").OnHover(hovered.Set).Children(func() { ui.Text("Save") })
+   icon.View(kubai.Options{Hovered: hovered})
    ```
-   传 `Still: true` 则不理会指针（`Hovered` 仍然有效）。
+   `Hovered` 接受任何可读的布尔（`*ui.Signal[bool]`、`*ui.Memo[bool]`、函数），为 nil 时跟随图标自身的指针。传 `Still: true` 则不理会指针（`Hovered` 仍然有效）。
 
-5. **默认不导入 `all`。** 没用到的图标会被链接器裁掉；导入 `all` 会把 5,388 个全部保留，实测让最小程序从 6.7 MB 涨到 18.0 MB。只有真正需要按名字遍历（图库、选择器）才导入。
+5. **默认不导入 `all`。** 没用到的图标会被链接器裁掉；导入 `all` 会把 5,453 个全部保留，实测让最小程序从 6.7 MB 涨到 18.0 MB。只有真正需要按名字遍历（图库、选择器）才导入。
 
-6. **可切换的图标才用 `Active`。** 面性套里只有 `bookmark` 这一组是点击切换的（`Icon.Tap()` 为真）：`bookmark`、`BookmarkPlus`、`BookmarkMinus`、`BookmarkCheck`、`BookmarkX`。其他图标忽略 `Active`；另两套没有可切换的图标。
+6. **可切换的图标才用 `Active`。** 面性套里只有 `bookmark` 这一组是点击切换的（`Icon.Tap()` 为真）：`bookmark`、`BookmarkPlus`、`BookmarkMinus`、`BookmarkCheck`、`BookmarkX`。`Active` 取一个 `*ui.Signal[bool]`，与 `ui.Toggle` 共用一个信号即可。其他图标忽略 `Active`；另两套没有可切换的图标。
 
 7. **线性套的线宽**：`Stroke` 取任意大于 0 的值，默认 2，线条按你给的值绘制——1、1.25、1.75、2.25、3 都是各自的宽度，不会吸附到固定档位。上游的几何快照只有 1.5、2、2.5 三套，落在两档之间时用最近那套形状，线条仍按所给宽度画，肉眼几乎看不出差别。和正文并排时跟着字重走：细体 1.5，常规 2，中等 2.25，粗体 2.5。
 

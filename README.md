@@ -14,11 +14,11 @@ English · [简体中文](README.zh-CN.md)
 
 | Style | Package | Count | What it is |
 |---|---|---|---|
-| Layered | `kubai` | 3,136 | The colour set: the accent at full strength, white marks, a drop shadow, and each base icon's badged and slashed composites. A 31-unit canvas. |
-| Two-tone | `duotone` | 808 | Solid icons on a 16-unit grid: a light body with accents in the primary colour. |
-| Line | `line` | 1,444 | Strokes on a 24-unit grid after SF Symbols, in four variants. The line width is drawn as asked, any value above 0. |
+| Layered | `kubai` | 3,168 | The colour set: the accent at full strength, white marks, a drop shadow, and each base icon's badged and slashed composites. A 31-unit canvas. |
+| Two-tone | `duotone` | 822 | Solid icons on a 16-unit grid: a light body with accents in the primary colour. |
+| Line | `line` | 1,463 | Strokes on a 24-unit grid after SF Symbols, in four variants. The line width is drawn as asked, any value above 0. |
 
-Together that is 5,388 icons, all generated from [kubai087/kubai-icons](https://github.com/kubai087/kubai-icons) 0.23.1.
+Together that is 5,453 icons, all generated from [kubai087/kubai-icons](https://github.com/kubai087/kubai-icons) 0.32.0.
 
 ![Icons playing their hover motion, drawn by MyGo](.github/assets/motion.gif)
 
@@ -29,8 +29,8 @@ This is an unofficial port. Kubai Icons is designed by Kubai087; the icons are M
 This repository is a fork of [yldm-tech/mygo-kubai-icons](https://github.com/yldm-tech/mygo-kubai-icons),
 which is where the runtime and the generators came from. The fork exists for three reasons: the
 original covered only the layered style and stopped at kubai-icons 0.4.1 (2,901 icons), this one
-adds the two-tone and line styles (5,388 icons in all), regenerates them from 0.23.1, and moves the
-module to MyGo v0.11.1. The module path follows the fork, so `go get` never resolves to the older
+adds the two-tone and line styles (5,453 icons in all), regenerates them from 0.32.0, and moves the
+module to MyGo v1.0.0-beta.15. The module path follows the fork, so `go get` never resolves to the older
 copy. See [NOTICE.md](NOTICE.md) for the full account and the credits.
 
 ## Install
@@ -39,7 +39,7 @@ copy. See [NOTICE.md](NOTICE.md) for the full account and the credits.
 go get github.com/JieSmart/mygo-kubai-icons@latest
 ```
 
-Requires Go 1.27.3 and MyGo v0.11.1 or later. Versions follow semantic versioning, and each [release](https://github.com/JieSmart/mygo-kubai-icons/releases) lists what changed.
+Requires Go 1.27.3 and MyGo v1.0.0-beta.15 or later. Versions follow semantic versioning, and each [release](https://github.com/JieSmart/mygo-kubai-icons/releases) lists what changed.
 
 ## Use
 
@@ -48,17 +48,18 @@ Each icon is a function returning a shared `*Icon`; `View` shows it and plays it
 ```go
 import (
 	"github.com/egoist/mygo/ui"
+	s "github.com/egoist/mygo/style"
 	"github.com/JieSmart/mygo-kubai-icons/duotone"
 	"github.com/JieSmart/mygo-kubai-icons/kubai"
 	"github.com/JieSmart/mygo-kubai-icons/line"
 )
 
-func sidebar(c *ui.Context) {
-	ui.Row(c).Gap(8).Children(func() {
-		kubai.Folder().View(c, kubai.Options{Size: 24})
-		duotone.Folder().View(c, duotone.Options{Size: 24})
-		line.Folder().View(c, line.Options{Size: 24})
-		ui.Text(c, "Documents")
+func sidebar() {
+	ui.Row().Style(s.Gap(8)).Children(func() {
+		kubai.Folder().View(kubai.Options{Size: 24})
+		duotone.Folder().View(duotone.Options{Size: 24})
+		line.Folder().View(line.Options{Size: 24})
+		ui.Text("Documents")
 	})
 }
 ```
@@ -73,9 +74,9 @@ Names follow upstream's ids in MixedCaps: `folder-plus` is `FolderPlus`, `wifi-o
 | `Color` | The accent every colour of the icon derives from, `kubai.DefaultColor` (#5393FF) by default. |
 | `Variant` | `kubai.Color`, or `kubai.Soft` for the clear look. |
 | `BadgeColor`, `SemanticBadge` | Ink of a corner badge's disc, or each badge's own colour: green for add, red for remove. |
-| `Hovered` | Plays the motion as if hovered, so a parent can drive it: `Options{Hovered: row.Hovered()}`. |
+| `Hovered` | Plays the motion from the app, so a parent can drive it: `Options{Hovered: hovered}`, where `hovered` is a `*ui.Signal[bool]`, a memo or a function. Nil follows the pointer. |
 | `Still` | Ignores the pointer. |
-| `Active` | The toggled state of an icon a click toggles (`Icon.Tap()`), such as a saved bookmark. |
+| `Active` | The toggled state of an icon a click toggles (`Icon.Tap()`), such as a saved bookmark, as a `*ui.Signal[bool]`. |
 | `NoShadow` | Leaves out the drop shadow. |
 | `Label` | Names the icon for assistive technology; without one it is a decoration. |
 
@@ -111,18 +112,18 @@ Package `all` lists every icon of all three styles, for galleries and pickers. `
 for _, f := range all.Lookup("folder") {
 	switch f.Style {
 	case all.Layered:
-		f.Layered.View(c, kubai.Options{Size: 24})
+		f.Layered.View(kubai.Options{Size: 24})
 	case all.TwoTone:
-		f.TwoToneIcon.View(c, duotone.Options{Size: 24})
+		f.TwoToneIcon.View(duotone.Options{Size: 24})
 	case all.LineStyle:
-		f.LineIcon.View(c, line.Options{Size: 24})
+		f.LineIcon.View(line.Options{Size: 24})
 	}
 }
 ```
 
 ```go
 for _, e := range all.Browse(all.LineStyle) {
-	e.Line().View(c, line.Options{Size: 24}) // the style's own type
+	e.Line().View(line.Options{Size: 24}) // the style's own type
 }
 ```
 
@@ -179,7 +180,7 @@ MyGo's SVG renderer draws no filters and no text, so:
 
 ```sh
 git clone https://github.com/kubai087/kubai-icons ../kubai-icons
-git -C ../kubai-icons checkout kubai-icons@0.23.1   # or a newer release
+git -C ../kubai-icons checkout kubai-icons@0.32.0   # or a newer release
 node gen/generate.mjs --upstream ../kubai-icons     # layered
 node gen/duotone.mjs  --upstream ../kubai-icons     # two-tone
 node gen/line.mjs     --upstream ../kubai-icons     # line

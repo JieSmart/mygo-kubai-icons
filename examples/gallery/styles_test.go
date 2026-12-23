@@ -15,7 +15,7 @@ import (
 func TestEachStyleBrowsesItsOwnIcons(t *testing.T) {
 	g := newGallery()
 	for _, s := range all.Styles {
-		g.style = int(s)
+		g.style.Set(int(s))
 		g.shown = nil
 		shown := g.filtered()
 		if len(shown) == 0 {
@@ -36,7 +36,7 @@ func TestEachStyleBrowsesItsOwnIcons(t *testing.T) {
 // switch leaves all of its icons in the grid.
 func TestTwoToneShowsEveryIcon(t *testing.T) {
 	g := newGallery()
-	g.style = int(all.TwoTone)
+	g.style.Set(int(all.TwoTone))
 	g.shown = nil
 	if got, want := len(g.filtered()), all.Counts()[all.TwoTone]; got != want {
 		t.Fatalf("two-tone grid holds %d icons, want all %d", got, want)
@@ -47,18 +47,19 @@ func TestTwoToneShowsEveryIcon(t *testing.T) {
 // that the new style may not have.
 func TestStyleSwitchClearsSelection(t *testing.T) {
 	g := newGallery()
-	g.category, g.selName = "files", "folder-plus"
+	g.category.Set("files")
+	g.selected.Set("folder-plus")
 	tt := ui.NewTesterWith(g.view, 1280, 820, ui.TesterOptions{})
 	tt.SetLocale("en")
 	if err := tt.Click(english.styleLine); err != nil {
 		t.Fatalf("no style switch: %v", err)
 	}
 	tt.Advance(50 * time.Millisecond)
-	if g.style != int(all.LineStyle) {
-		t.Fatalf("the style is %d, want line", g.style)
+	if g.style.Peek() != int(all.LineStyle) {
+		t.Fatalf("the style is %d, want line", g.style.Peek())
 	}
-	if g.category != "" || g.selName != "" {
-		t.Fatalf("switching kept category %q and choice %q", g.category, g.selName)
+	if g.category.Peek() != "" || g.selected.Peek() != "" {
+		t.Fatalf("switching kept category %q and choice %q", g.category.Peek(), g.selected.Peek())
 	}
 }
 
@@ -66,8 +67,11 @@ func TestStyleSwitchClearsSelection(t *testing.T) {
 // naming package line and the variant and stroke the toolbar sets.
 func TestLineStyleRenders(t *testing.T) {
 	g := newGallery()
-	g.style, g.size, g.selName = int(all.LineStyle), 32, "heart"
-	g.lineVar, g.stroke = 2, 2.5
+	g.style.Set(int(all.LineStyle))
+	g.size.Set(32)
+	g.selected.Set("heart")
+	g.lineVar.Set(2)
+	g.stroke.Set(2.5)
 	code := g.code(g.mustChosen(t))
 	for _, want := range []string{"line.Heart()", "line.Options{", "Stroke: 2.5"} {
 		if !strings.Contains(code, want) {
@@ -102,7 +106,9 @@ func nonBackground(tt *ui.Tester) int {
 // which the style does not have.
 func TestTwoToneCode(t *testing.T) {
 	g := newGallery()
-	g.style, g.size, g.selName = int(all.TwoTone), 32, "folder"
+	g.style.Set(int(all.TwoTone))
+	g.size.Set(32)
+	g.selected.Set("folder")
 	code := g.code(g.mustChosen(t))
 	if !strings.Contains(code, "duotone.Folder()") {
 		t.Fatalf("code does not call duotone.Folder:\n%s", code)
@@ -116,8 +122,8 @@ func TestTwoToneCode(t *testing.T) {
 // module.
 func TestFooterCountsTheStyle(t *testing.T) {
 	g := newGallery()
-	g.style = int(all.LineStyle)
-	g.basesOnly = false
+	g.style.Set(int(all.LineStyle))
+	g.basesOnly.Set(false)
 	tt := ui.NewTesterWith(g.view, 1280, 820, ui.TesterOptions{})
 	tt.SetLocale("en")
 	want := fmt.Sprintf(english.count, len(g.filtered()), all.Counts()[all.LineStyle])
@@ -130,7 +136,7 @@ func (g *gallery) mustChosen(t *testing.T) all.StyleEntry {
 	t.Helper()
 	e, ok := g.chosen()
 	if !ok {
-		t.Fatalf("%q is not in the %d style", g.selName, g.style)
+		t.Fatalf("%q is not in the %d style", g.selected.Peek(), g.style.Peek())
 	}
 	return e
 }

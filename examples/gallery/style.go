@@ -15,28 +15,28 @@ import (
 // the same details. What differs between them is only how an icon is drawn and what the code
 // that draws it looks like, which this file holds.
 
-// draw shows one icon at size, at the end of its hover when hovered.
-func (g *gallery) draw(c *ui.Context, e all.StyleEntry, size float32, hovered bool) {
-	col := accents[g.accent].color
+// draw shows one icon at size, at the end of its hover when hovered drives it from a parent, or
+// following its own pointer when hovered is nil.
+func (g *gallery) draw(e all.StyleEntry, size float32, hovered ui.Reader[bool]) ui.Element {
+	col := accents[g.accent.Peek()].color
 	switch e.Style {
 	case all.TwoTone:
-		e.TwoTone().View(c, duotone.Options{Size: size, Color: col, Hovered: hovered})
+		return e.TwoTone().View(duotone.Options{Size: size, Color: col, Hovered: hovered})
 	case all.LineStyle:
-		e.Line().View(c, line.Options{Size: size, Color: col, Variant: line.Variant(g.lineVar), Stroke: float32(g.stroke), Hovered: hovered})
+		return e.Line().View(line.Options{Size: size, Color: col, Variant: line.Variant(g.lineVar.Peek()), Stroke: float32(g.stroke.Peek()), Hovered: hovered})
 	default:
-		e.Layered().View(c, kubai.Options{Size: size, Color: col, Variant: kubai.Variant(g.variant), SemanticBadge: true, Hovered: hovered})
+		return e.Layered().View(kubai.Options{Size: size, Color: col, Variant: kubai.Variant(g.variant.Peek()), SemanticBadge: true, Hovered: hovered})
 	}
 }
 
 // drawActive is draw for an icon a click toggles, which only the layered set has.
-func (g *gallery) drawActive(c *ui.Context, e all.StyleEntry, size float32, hovered, active bool) {
+func (g *gallery) drawActive(e all.StyleEntry, size float32, hovered ui.Reader[bool]) ui.Element {
 	if e.Style != all.Layered {
-		g.draw(c, e, size, hovered)
-		return
+		return g.draw(e, size, hovered)
 	}
-	e.Layered().View(c, kubai.Options{
-		Size: size, Color: accents[g.accent].color, Variant: kubai.Variant(g.variant),
-		SemanticBadge: true, Hovered: hovered, Active: active,
+	return e.Layered().View(kubai.Options{
+		Size: size, Color: accents[g.accent.Peek()].color, Variant: kubai.Variant(g.variant.Peek()),
+		SemanticBadge: true, Hovered: hovered, Active: g.active,
 	})
 }
 
@@ -80,45 +80,47 @@ func (w words) styleLabel(s all.Style) string {
 // of its style.
 func (g *gallery) code(e all.StyleEntry) string {
 	pkg := packageName(e.Style)
+	accent, variant, lineVar, stroke := g.accent.Peek(), g.variant.Peek(), g.lineVar.Peek(), g.stroke.Peek()
+	size, active := g.size.Peek(), g.active.Peek()
 	var opts []string
-	if g.size != 24 {
-		opts = append(opts, fmt.Sprintf("Size: %.0f", g.size))
+	if size != 24 {
+		opts = append(opts, fmt.Sprintf("Size: %.0f", size))
 	}
-	if g.accent != 0 {
-		c := accents[g.accent].color
-		opts = append(opts, fmt.Sprintf(`Color: ui.Hex("#%02X%02X%02X")`, c.R, c.G, c.B))
+	if accent != 0 {
+		c := accents[accent].color
+		opts = append(opts, fmt.Sprintf(`Color: s.Hex("#%02X%02X%02X")`, c.R, c.G, c.B))
 	}
 	switch e.Style {
 	case all.LineStyle:
-		if g.lineVar != 0 {
-			opts = append(opts, fmt.Sprintf("Variant: line.%s", lineVariantName(g.lineVar)))
+		if lineVar != 0 {
+			opts = append(opts, fmt.Sprintf("Variant: line.%s", lineVariantName(lineVar)))
 		}
 		// The runtime keeps the width chosen, taking it as given above 0; its geometry is the
 		// nearest of 1.5, 2 and 2.5.
-		if g.stroke != 2 {
-			opts = append(opts, fmt.Sprintf("Stroke: %.4g", g.stroke))
+		if stroke != 2 {
+			opts = append(opts, fmt.Sprintf("Stroke: %.4g", stroke))
 		}
 	case all.TwoTone:
 		// The two-tone style has no look beyond its colours, which are already covered.
 	default:
-		if g.variant == 1 {
+		if variant == 1 {
 			opts = append(opts, "Variant: kubai.Soft")
 		}
 		if ic := e.Layered(); ic != nil {
 			if ic.Tone() != "" {
 				opts = append(opts, "SemanticBadge: true")
 			}
-			if ic.Tap() && g.active {
-				opts = append(opts, "Active: true")
+			if ic.Tap() && active {
+				opts = append(opts, "Active: on")
 			}
 		}
 	}
 	call := fmt.Sprintf("%s.%s()", pkg, e.GoName)
 	if len(opts) == 0 {
-		return fmt.Sprintf("%s.\n\tView(c, %s.Options{})", call, pkg)
+		return fmt.Sprintf("%s.\n\tView(%s.Options{})", call, pkg)
 	}
 	// The call breaks after the icon so that each line fits the panel, whatever the icon's name.
-	return fmt.Sprintf("%s.\n\tView(c, %s.Options{\n\t\t%s,\n\t})", call, pkg, strings.Join(opts, ",\n\t\t"))
+	return fmt.Sprintf("%s.\n\tView(%s.Options{\n\t\t%s,\n\t})", call, pkg, strings.Join(opts, ",\n\t\t"))
 }
 
 // lineVariantName is the constant of a line variant in package line.

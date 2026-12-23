@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/egoist/mygo/ui"
+	s "github.com/egoist/mygo/style"
 )
 
 // opaque counts the pixels an image draws.
@@ -73,7 +73,7 @@ func TestVariantsDiffer(t *testing.T) {
 	ic := byName("book")
 	imgs := make([]*image.RGBA, 4)
 	for i, v := range []Variant{Outline, Duo, Fill, Tint} {
-		imgs[i] = ic.SVG(Options{Color: ui.Hex("#5393FF"), Variant: v}, false).Image(96, 96, nil)
+		imgs[i] = ic.SVG(Options{Color: s.Hex("#5393FF"), Variant: v}, false).Image(96, 96, nil)
 	}
 	for i := range imgs {
 		for j := i + 1; j < len(imgs); j++ {

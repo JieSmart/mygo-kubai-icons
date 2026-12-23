@@ -4,7 +4,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
-	"time"
+
+	s "github.com/egoist/mygo/style"
 
 	"github.com/JieSmart/mygo-kubai-icons/all"
 	"github.com/JieSmart/mygo-kubai-icons/kubai"
@@ -24,14 +25,14 @@ const (
 
 var accents = []struct {
 	key   string
-	color ui.Color
+	color s.Color
 }{
 	{"blue", kubai.DefaultColor},
-	{"violet", ui.Hex("#8B5CF6")},
-	{"pink", ui.Hex("#EC4899")},
-	{"orange", ui.Hex("#F97316")},
-	{"green", ui.Hex("#22C55E")},
-	{"slate", ui.Hex("#64748B")},
+	{"violet", s.Hex("#8B5CF6")},
+	{"pink", s.Hex("#EC4899")},
+	{"orange", s.Hex("#F97316")},
+	{"green", s.Hex("#22C55E")},
+	{"slate", s.Hex("#64748B")},
 }
 
 // links are the related sites the gallery lists in a block of their own, each with an icon of this package.
@@ -56,76 +57,68 @@ var categoryIcons = map[string]func() *kubai.Icon{
 	"sports": kubai.Basketball, "shapes": kubai.Shapes,
 }
 
+// gallery is the app's model. Every part the view shows is a signal: the view runs once, so
+// what changes afterwards shows through the bindings those signals feed.
 type gallery struct {
-	query     string
-	category  string // "" for every category
-	accent    int
-	variant   int     // the layered set's look: Color or Soft
-	style     int     // the style the grid shows: all.Style
-	stroke    float64 // the line style's width, in canvas units
-	lineVar   int     // the line style's variant: line.Variant
-	size      float64
-	basesOnly bool
+	query     *ui.Signal[string]
+	category  *ui.Signal[string] // "" for every category
+	accent    *ui.Signal[int]
+	variant   *ui.Signal[int] // the layered set's look: Color or Soft
+	style     *ui.Signal[int] // the style the grid shows: all.Style
+	stroke    *ui.Signal[float64]
+	lineVar   *ui.Signal[int] // the line style's variant: line.Variant
+	size      *ui.Signal[float64]
+	basesOnly *ui.Signal[bool]
 	hoverAll  bool
 
-	grid    ui.GridState
-	selIdx  int    // the chosen icon's place in shown, -1 for none, which the grid's arrows move
-	selName string // the chosen icon, which outlives a new search
-	scroll  bool   // bring the chosen icon into view once the grid is laid out
-	laidOut bool   // the grid was built once, so it knows its columns
-	dialog  bool   // the details' dialog, open in a compact window
-	active  bool   // the toggled state the preview shows, for icons a click toggles
+	selected *ui.Signal[string] // the chosen icon's upstream name, "" for none
+	active   *ui.Signal[bool]   // the toggled state the preview shows, for icons a click toggles
+	dialog   *ui.Signal[bool]   // the details' dialog, open in a compact window
+	copied   *ui.Signal[string] // what was copied last, the install command or a Go call
 
-	demoName string    // the icon the preview plays on its own, "" for the placeholder
-	demoFrom time.Time // when its loop started, again each time the pointer leaves it
-	pulse    string    // the icon the grid plays once because it was just chosen
-	pulseAt  time.Time
+	st *stage // what plays on top of the pointer: the preview's loop, the icon chosen, the tour
 
-	tour     map[string]time.Time // the icons the grid plays on its own, by when each started
-	tourAt   int                  // the item the tour played last
-	tourNext time.Time            // when it plays the next, zero while it waits
-	inView   []int                // the items that showed in the last frame
-	building []int                // those of this one
-
-	copied string // what was copied last, the install command or a Go call
-
-	shown      []all.StyleEntry
-	shownK     string
-	counts     map[string]int
-	countK     bool
-	countStyle int
-
-	browse      []all.StyleEntry // the current style's icons, in name order
-	browseStyle int
+	shown  []all.StyleEntry // the grid's icons, as last filtered
+	shownK string
+	counts map[string]int
+	countK string
 }
 
 // newGallery starts on base icons only: about two icons in three are badged or slashed versions of a base, which would fill the first screen with one object five times over. Each base lists its versions in the details, and a search looks through all of them.
 func newGallery() *gallery {
 	// The defaults are the code's: a 24 DIP icon with the regular stroke, which Options{Size: 0}
 	// and Options{Stroke: 0} both mean.
-	return &gallery{selIdx: -1, size: 24, basesOnly: true, stroke: 2, tourAt: -1, tour: map[string]time.Time{}}
+	return &gallery{
+		query: ui.NewSignal(""), category: ui.NewSignal(""), accent: ui.NewSignal(0),
+		variant: ui.NewSignal(0), style: ui.NewSignal(int(all.Layered)), stroke: ui.NewSignal(2.0),
+		lineVar: ui.NewSignal(0), size: ui.NewSignal(24.0), basesOnly: ui.NewSignal(true),
+		selected: ui.NewSignal(""), active: ui.NewSignal(false),
+		dialog: ui.NewSignal(false), copied: ui.NewSignal(""), st: newStage(),
+	}
 }
 
 // basesShown reports whether the grid leaves out the versions: with the switch on and no search, as a search for a version must find it.
 func (g *gallery) basesShown() bool {
-	return g.basesOnly && strings.TrimSpace(g.query) == ""
+	return g.basesOnly.Peek() && strings.TrimSpace(g.query.Peek()) == ""
+}
+
+// browse lists the current style's icons, in name order.
+func (g *gallery) browse() []all.StyleEntry {
+	return all.Browse(all.Style(g.style.Peek()))
 }
 
 // filtered returns the icons of the current style that the search, the category and the
 // base-only switch leave.
 func (g *gallery) filtered() []all.StyleEntry {
-	q := strings.ToLower(strings.TrimSpace(g.query))
-	bases := g.basesShown()
-	key := fmt.Sprintf("%d\x00%s\x00%s\x00%v", g.style, q, g.category, bases)
+	q := strings.ToLower(strings.TrimSpace(g.query.Peek()))
+	bases, category := g.basesShown(), g.category.Peek()
+	key := fmt.Sprintf("%d\x00%s\x00%s\x00%v", g.style.Peek(), q, category, bases)
 	if g.shown != nil && key == g.shownK {
 		return g.shown
 	}
-	if g.browse == nil || g.browseStyle != g.style {
-		g.browse, g.browseStyle = all.Browse(all.Style(g.style)), g.style
-	}
 	g.shown = g.shown[:0]
-	for _, e := range g.browse {
-		if g.category != "" && e.Category != g.category {
+	for _, e := range g.browse() {
+		if category != "" && e.Category != category {
 			continue
 		}
 		if bases && !isBase(e) {
@@ -136,473 +129,429 @@ func (g *gallery) filtered() []all.StyleEntry {
 		}
 	}
 	g.shownK = key
-	g.scroll = true
 	return g.shown
 }
 
 // categoryCounts counts the icons of each category in the current style, all of them under "".
 func (g *gallery) categoryCounts() map[string]int {
 	bases := g.basesShown()
-	if g.counts != nil && g.countK == bases && g.countStyle == g.style {
+	key := fmt.Sprintf("%v\x00%d", bases, g.style.Peek())
+	if g.counts != nil && g.countK == key {
 		return g.counts
 	}
-	if g.browse == nil || g.browseStyle != g.style {
-		g.browse, g.browseStyle = all.Browse(all.Style(g.style)), g.style
-	}
 	g.counts = map[string]int{}
-	for _, e := range g.browse {
+	for _, e := range g.browse() {
 		if bases && !isBase(e) {
 			continue
 		}
 		g.counts[e.Category]++
 		g.counts[""]++
 	}
-	g.countK, g.countStyle = bases, g.style
+	g.countK = key
 	return g.counts
 }
 
+// chosen is the icon the details show.
 func (g *gallery) chosen() (all.StyleEntry, bool) {
-	if g.browse == nil || g.browseStyle != g.style {
-		g.browse, g.browseStyle = all.Browse(all.Style(g.style)), g.style
-	}
-	for _, e := range g.browse {
-		if e.Name == g.selName {
+	name := g.selected.Peek()
+	for _, e := range g.browse() {
+		if e.Name == name {
 			return e, true
 		}
 	}
 	return all.StyleEntry{}, false
 }
 
+// choose picks an icon. The grid follows the choice by itself: watchChoice asks it to bring the
+// icon into view, or the base icon it is a version of when the grid shows bases only.
 func (g *gallery) choose(name string) {
-	if name != g.selName {
-		g.selName, g.active, g.scroll = name, false, true
-	}
-}
-
-// The preview's loop: at rest, then the hover pose from demoIn to demoOut, then back, every demoPeriod. kubai.Motion takes 460 ms each way, so each pose holds a moment.
-const (
-	demoIn     = 700 * time.Millisecond
-	demoOut    = 1900 * time.Millisecond
-	demoPeriod = 2800 * time.Millisecond
-	pulseFor   = 1100 * time.Millisecond // how long a just-chosen icon holds its hover pose in the grid
-)
-
-// demo reports whether the preview of name shows its hover pose: under the pointer it does, as everywhere, and otherwise it plays on its own in a loop, so that a visitor who never hovers, or cannot, still sees the icon move. The loop starts over at rest for each icon and each time the pointer leaves; it does not run while the system asks for less motion.
-func (g *gallery) demo(c *ui.Context, name string, hovered bool) bool {
-	now := c.Now()
-	if hovered || name != g.demoName || c.Preferences().ReduceMotion {
-		g.demoName, g.demoFrom = name, now
-		return hovered
-	}
-	at := now.Sub(g.demoFrom) % demoPeriod
-	switch {
-	case at < demoIn:
-		c.After(demoIn - at)
-		return false
-	case at < demoOut:
-		c.After(demoOut - at)
-		return true
-	default:
-		c.After(demoPeriod - at)
-		return false
-	}
-}
-
-// pulsing reports whether name, just chosen in the grid, plays its hover once: a tap shows the motion where there is no pointer to hover with, and the arrows show it too.
-func (g *gallery) pulsing(c *ui.Context, name string) bool {
-	if name != g.pulse || c.Preferences().ReduceMotion {
-		return false
-	}
-	left := pulseFor - c.Now().Sub(g.pulseAt)
-	if left <= 0 {
-		g.pulse = ""
-		return false
-	}
-	c.After(left)
-	return true
-}
-
-// The grid's tour: every tourStep the next icon in view plays its hover for tourHold, left to right and row by row, so that the page moves before anyone hovers it, two or three icons at a time rather than all of them.
-const (
-	tourStep = 500 * time.Millisecond
-	tourHold = 1200 * time.Millisecond
-)
-
-// advanceTour starts the next icon of the tour when it is due. It goes on under the pointer, which rests on the grid most of the time on a desktop, and the icon hovered plays as any hovered icon does; it waits while every icon is held hovered and while the system asks for less motion, and starts again a step after.
-func (g *gallery) advanceTour(c *ui.Context, entries []all.StyleEntry) {
-	now := c.Now()
-	for name, at := range g.tour {
-		if now.Sub(at) >= tourHold {
-			delete(g.tour, name)
-		}
-	}
-	if g.hoverAll || c.Preferences().ReduceMotion {
-		g.tourNext = time.Time{}
+	if name == g.selected.Peek() {
 		return
 	}
-	if len(g.inView) == 0 {
-		// What shows is known a frame after it is laid out.
-		g.tourNext = time.Time{}
-		if len(entries) > 0 {
-			c.After(tourStep)
-		}
-		return
-	}
-	if g.tourNext.IsZero() {
-		g.tourNext = now.Add(tourStep)
-	}
-	if now.Before(g.tourNext) {
-		c.After(g.tourNext.Sub(now))
-		return
-	}
-	next := g.inView[0]
-	for _, i := range g.inView {
-		if i > g.tourAt {
-			next = i
-			break
+	g.selected.Set(name)
+	g.active.Set(false)
+}
+
+// findEntry is the place of the icon named name among entries, -1 for none.
+func findEntry(entries []all.StyleEntry, name string) int {
+	for i, e := range entries {
+		if e.Name == name {
+			return i
 		}
 	}
-	if next < len(entries) {
-		g.tour[entries[next].Name] = now
-	}
-	g.tourAt, g.tourNext = next, now.Add(tourStep)
-	c.After(tourStep)
+	return -1
 }
 
-// touring reports whether name plays as part of the tour.
-func (g *gallery) touring(c *ui.Context, name string) bool {
-	at, ok := g.tour[name]
-	if !ok {
-		return false
-	}
-	left := tourHold - c.Now().Sub(at)
-	if left <= 0 {
-		return false
-	}
-	c.After(left)
-	return true
+func (g *gallery) copy(text string) {
+	ui.Current().WriteClipboard(text)
+	g.copied.Set(text)
 }
 
-func (g *gallery) copy(c *ui.Context, s string) {
-	c.WriteClipboard(s)
-	g.copied = s
-}
+// view builds the window once. What changes afterwards shows through the bindings the signals
+// feed: the grid's items, the labels and counts, the details.
+func (g *gallery) view() {
+	w := say()
+	size := ui.Current().Size()
+	compact := ui.NewMemo(func() bool { return size.Get().Width < compactWidth })
+	roomy := ui.NewMemo(func() bool { return size.Get().Width >= roomyWidth })
+	// The icons the search leaves, made again as the search, the category or the style changes.
+	entries := ui.NewMemoFunc(func() []all.StyleEntry { return g.filtered() }, slices.Equal)
 
-func (g *gallery) view(c *ui.Context) {
-	t := c.Theme()
-	w := say(c)
-	width, _ := c.Size()
-	compact := width < compactWidth
-	entries := g.filtered()
-
-	ui.Column(c).Fill().Background(t.Background).Children(func() {
-		g.header(c, w, compact, width >= roomyWidth)
-		ui.Row(c).Grow(1).AlignItems(ui.Stretch).Children(func() {
-			if !compact {
-				g.sidebar(c, w)
-			}
-			ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-				g.toolbar(c, w, compact)
-				g.gridView(c, w, entries, compact)
+	ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.Palette.Background)).Children(func() {
+		g.header(w, compact, roomy)
+		ui.Row().Style(s.Grow(1), s.MinHeight(0), s.Align(s.Stretch)).Children(func() {
+			ui.Show(ui.NewMemo(func() bool { return !compact.Get() }), func() { g.sidebar(w) })
+			// The column takes the row's height, so that the grid under the toolbar scrolls its
+			// rows within it rather than growing the window's content.
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.MinHeight(0), s.Height(s.Fill)).Children(func() {
+				g.toolbar(w, compact)
+				g.gridView(w, entries)
 			})
-			if !compact {
-				ui.Column(c).Width(340).Shrink(0).BorderWidth(0, 0, 0, 1).BorderColor(t.Border).Background(t.Surface).Children(func() {
-					g.detail(c, w)
+			ui.Show(ui.NewMemo(func() bool { return !compact.Get() }), func() {
+				ui.Column().Style(s.Width(340), s.Shrink(0), s.BorderWidth(0, 0, 0, 1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface)).Children(func() {
+					g.detail(w)
 				})
-			}
-		})
-		if compact {
-			g.linksBar(c, w)
-		}
-		g.footer(c, w, len(entries))
-	})
-	if compact {
-		if _, ok := g.chosen(); ok && g.dialog {
-			ui.Modal(c, &g.dialog, func() {
-				ui.Column(c).Width(min(width-32, 420)).Children(func() { g.detail(c, w) })
 			})
+		})
+		ui.Show(compact.Get, func() { g.linksBar(w) })
+		g.footer(w, entries)
+	})
+	g.watchPulse()
+	g.playPreview()
+	g.tourIcons()
+	ui.Dialog(g.dialog, func(panel ui.Element) {
+		panel.Style(s.Width(ui.NewMemo(func() float32 { return min(size.Get().Width-32, 420) })))
+		g.detail(w)
+	})
+	// The clean way to open the dialog: choosing an icon in a compact window.
+	ui.Effect(func() {
+		if !compact.Get() {
+			return
 		}
-	}
+		if _, ok := g.chosen(); ok {
+			g.dialog.Set(true)
+		}
+	})
 }
 
-func (g *gallery) header(c *ui.Context, w words, compact, roomy bool) {
-	t := c.Theme()
-	ui.Row(c).Padding(14, 20).Gap(14).AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-		kubai.Shapes().View(c, kubai.Options{Size: 34, Label: w.title})
-		ui.Column(c).Gap(2).Shrink(1).Children(func() {
-			ui.Text(c, w.title).FontSize(18).Bold()
-			if !compact {
-				ui.Text(c, w.tagline).FontSize(12).TextColor(t.TextMuted).MaxLines(1)
-			}
-		})
-		ui.Spacer(c)
-		if roomy {
-			chip := ui.Row(c).Gap(10).AlignItems(ui.Center).Padding(6, 6, 6, 12).Radius(8).Background(t.Surface).Border(1, t.Border)
-			chip.Children(func() {
-				ui.Text(c, w.install).Font("monospace").FontSize(12).Selectable()
-				label := w.copy
-				if g.copied == w.install {
-					label = w.copied
-				}
-				if ui.Button(c, label).Clicked() {
-					g.copy(c, w.install)
-				}
+func (g *gallery) header(w words, compact, roomy *ui.Memo[bool]) {
+	ui.Row().Style(s.Padding(14, 20), s.Gap(14), s.Align(s.Center), s.BorderWidth(0, 0, 1, 0), s.BorderColor(s.Palette.Border)).Children(func() {
+		kubai.Shapes().View(kubai.Options{Size: 34, Label: w.title})
+		ui.Column().Style(s.Gap(2), s.Shrink(1)).Children(func() {
+			ui.Text(w.title).Style(s.FontSize(18), s.FontWeight(s.Bold))
+			ui.Show(ui.NewMemo(func() bool { return !compact.Get() }), func() {
+				ui.Text(w.tagline).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.MaxLines(1))
 			})
-		}
-		ui.Link(c, w.github, repoURL)
-		ui.Link(c, w.docs, docsURL)
-		if ui.Button(c, w.otherLang).Label(w.otherLang).Clicked() {
+		})
+		ui.Spacer()
+		ui.Show(roomy.Get, func() {
+			ui.Row().Style(s.Gap(10), s.Align(s.Center), s.Padding(6, 6, 6, 12), s.Radius(8), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Children(func() {
+				ui.Text(w.install).Style(s.Font("monospace"), s.FontSize(12)).Selectable()
+				ui.Button(ui.NewMemo(func() string {
+					if g.copied.Get() == w.install {
+						return w.copied
+					}
+					return w.copy
+				})).OnClick(func() { g.copy(w.install) })
+			})
+		})
+		ui.Link(w.github, repoURL)
+		ui.Link(w.docs, docsURL)
+		ui.Button(w.otherLang).OnClick(func() {
 			if w.zh {
 				mygo.App.SetLocale("en")
 			} else {
 				mygo.App.SetLocale("zh-Hans")
 			}
-		}
+		})
 	})
 }
 
-func (g *gallery) sidebar(c *ui.Context, w words) {
-	t := c.Theme()
-	if !needsCategory(all.Style(g.style)) {
-		// The two-tone set names no categories, so the sidebar holds only the links.
-		ui.Column(c).Width(232).Shrink(0).BorderWidth(0, 1, 0, 0).BorderColor(t.Border).Children(func() {
-			ui.Spacer(c)
-			g.linksBlock(c, w)
-		})
-		return
-	}
-	counts := g.categoryCounts()
-	ui.Column(c).Width(232).Shrink(0).BorderWidth(0, 1, 0, 0).BorderColor(t.Border).Children(func() {
-		ui.Scroll(c).Grow(1).Children(func() {
-			ui.Column(c).Padding(12, 10).Gap(2).Children(func() {
-				item := func(id, label string, icon *kubai.Icon) {
-					row := ui.Row(c.Key("cat-"+id)).Gap(10).AlignItems(ui.Center).Padding(6, 10).Radius(8).Cursor(ui.CursorPointer).Label(label)
-					switch {
-					case g.category == id:
-						row.Background(t.SurfacePressed)
-					case row.Hovered():
-						row.Background(t.SurfaceHover)
+func (g *gallery) sidebar(w words) {
+	// The two-tone set names no categories, so the sidebar holds only the links for it.
+	ui.Column().Style(s.Width(232), s.Shrink(0), s.BorderWidth(0, 1, 0, 0), s.BorderColor(s.Palette.Border)).Children(func() {
+		ui.Show(ui.NewMemo(func() bool { return needsCategory(all.Style(g.style.Get())) }), func() {
+			ui.ScrollView().Style(s.Grow(1)).Children(func() {
+				ui.Column().Style(s.Padding(12, 10), s.Gap(2)).Children(func() {
+					g.categoryRow(w, "", w.all, kubai.Shapes)
+					ui.Box().Style(s.Height(8))
+					for _, cat := range all.Categories {
+						g.categoryRow(w, cat.ID, w.categoryName(cat.ID), categoryIcons[cat.ID])
 					}
-					if row.Clicked() {
-						g.category = id
-					}
-					row.Children(func() {
-						// The categories keep the default look whatever the toolbar sets, so that a switch redraws only the icons it shows.
-						o := kubai.Options{Size: 20, NoShadow: true, Hovered: row.Hovered()}
-						icon.View(c, o)
-						txt := ui.Text(c, label).FontSize(13).Grow(1).MaxLines(1)
-						if g.category == id {
-							txt.Bold()
-						}
-						ui.Textf(c, "%d", counts[id]).FontSize(11).TextColor(t.TextMuted)
-					})
-				}
-				item("", w.all, kubai.Shapes())
-				ui.Box(c).Height(8)
-				for _, cat := range all.Categories {
-					item(cat.ID, w.categoryName(cat.ID), categoryIcons[cat.ID]())
-				}
+				})
 			})
+		}, func() {
+			ui.Spacer()
 		})
-		g.linksBlock(c, w)
+		g.linksBlock(w)
 	})
+}
+
+// categoryRow is one sidebar item: an icon, a name and a count, lit while it is the category
+// shown or while the pointer is over it.
+func (g *gallery) categoryRow(w words, id, label string, icon func() *kubai.Icon) {
+	chosen := ui.NewMemo(func() bool { return g.category.Get() == id })
+	hovered := ui.NewSignal(false)
+	count := ui.NewMemo(func() int { return g.categoryCounts()[id] })
+	ui.Row().
+		Style(
+			s.Gap(10), s.Align(s.Center), s.Padding(6, 10), s.Radius(8), s.Cursor(s.CursorPointer),
+			s.Dynamic(func() s.Attr {
+				switch {
+				case chosen.Get():
+					return s.Background(s.Palette.SurfacePressed)
+				case hovered.Get():
+					return s.Background(s.Palette.SurfaceHover)
+				}
+				return s.Attr{}
+			}),
+		).
+		Label(label).
+		OnHover(hovered.Set).
+		OnClick(func() {
+			g.category.Set(id)
+			g.shown = nil
+		}).
+		Children(func() {
+			// The categories keep the default look whatever the toolbar sets, so that a switch redraws only the icons it shows.
+			icon().View(kubai.Options{Size: 20, NoShadow: true, Hovered: hovered})
+			ui.Text(label).Style(
+				s.FontSize(13), s.Grow(1), s.MaxLines(1),
+				s.FontWeight(func() s.Weight {
+					if chosen.Get() {
+						return s.Bold
+					}
+					return s.Regular
+				}),
+			)
+			ui.Textf("%d", count).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+		})
 }
 
 // linksBlock lists the related sites under the categories, where it stays as they scroll.
-func (g *gallery) linksBlock(c *ui.Context, w words) {
-	t := c.Theme()
-	ui.Column(c).Padding(14, 20).Gap(10).Shrink(0).BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
-		ui.Text(c, w.links).FontSize(11).Bold().TextColor(t.TextMuted)
+func (g *gallery) linksBlock(w words) {
+	ui.Column().Style(s.Padding(14, 20), s.Gap(10), s.Shrink(0), s.BorderWidth(1, 0, 0, 0), s.BorderColor(s.Palette.Border)).Children(func() {
+		ui.Text(w.links).Style(s.FontSize(11), s.FontWeight(s.Bold), s.TextColor(s.Palette.TextMuted))
 		for _, l := range links {
-			row := ui.Row(c.Key("link-" + l.name)).Gap(10).AlignItems(ui.Center)
-			row.Children(func() {
-				l.icon().View(c, kubai.Options{Size: 20, NoShadow: true, Hovered: row.Hovered()})
-				ui.Link(c, l.name, l.url).FontSize(13)
+			icon, name, url := l.icon, l.name, l.url
+			hovered := ui.NewSignal(false)
+			ui.Row().Style(s.Gap(10), s.Align(s.Center)).OnHover(hovered.Set).Children(func() {
+				icon().View(kubai.Options{Size: 20, NoShadow: true, Hovered: hovered})
+				ui.Link(name, url).Style(s.FontSize(13))
 			})
 		}
 	})
 }
 
 // linksBar is the same list as a row above the footer, for a compact window, which has no sidebar.
-func (g *gallery) linksBar(c *ui.Context, w words) {
-	t := c.Theme()
-	ui.Row(c).Padding(8, 20).Gap(14).Wrap().AlignItems(ui.Center).BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
-		ui.Text(c, w.links).FontSize(11).Bold().TextColor(t.TextMuted)
+func (g *gallery) linksBar(w words) {
+	ui.Row().Style(s.Padding(8, 20), s.Gap(14), s.Wrap(true), s.Align(s.Center), s.BorderWidth(1, 0, 0, 0), s.BorderColor(s.Palette.Border)).Children(func() {
+		ui.Text(w.links).Style(s.FontSize(11), s.FontWeight(s.Bold), s.TextColor(s.Palette.TextMuted))
 		for _, l := range links {
-			ui.Link(c.Key("link-"+l.name), l.name, l.url).FontSize(12)
+			ui.Link(l.name, l.url).Style(s.FontSize(12))
 		}
 	})
 }
 
-func (g *gallery) toolbar(c *ui.Context, w words, compact bool) {
-	t := c.Theme()
-	style := all.Style(g.style)
-	ui.Column(c).Padding(12, 16).Gap(10).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-			ui.SearchField(c, &g.query).Label(w.search).Placeholder(w.search).Grow(1)
-			if compact && needsCategory(style) {
-				names := []string{w.all}
+func (g *gallery) toolbar(w words, compact *ui.Memo[bool]) {
+	ui.Column().Style(s.Padding(12, 16), s.Gap(10), s.BorderWidth(0, 0, 1, 0), s.BorderColor(s.Palette.Border)).Children(func() {
+		ui.Row().Style(s.Gap(12), s.Align(s.Center)).Children(func() {
+			ui.SearchField(g.query).Placeholder(w.search).Label(w.search).Style(s.Grow(1))
+			ui.Show(ui.NewMemo(func() bool {
+				return compact.Get() && needsCategory(all.Style(g.style.Get()))
+			}), func() {
+				names := make([]string, 0, len(all.Categories)+1)
+				names = append(names, w.all)
 				for _, cat := range all.Categories {
 					names = append(names, w.categoryName(cat.ID))
 				}
-				pick := w.all
-				if g.category != "" {
-					pick = w.categoryName(g.category)
-				}
-				if ui.Select(c, &pick, names).Label(w.category).Changed() {
-					g.category = ""
+				picked := ui.NewSignal(w.all)
+				// The drop-down names a category as the sidebar does, so the two follow one signal.
+				ui.Effect(func() {
+					picked.Set(w.categoryName(g.category.Get()))
+					if g.category.Get() == "" {
+						picked.Set(w.all)
+					}
+				})
+				ui.Select(picked, names).Label(w.category).OnChange(func() {
+					g.category.Set("")
 					for _, cat := range all.Categories {
-						if w.categoryName(cat.ID) == pick {
-							g.category = cat.ID
+						if w.categoryName(cat.ID) == picked.Peek() {
+							g.category.Set(cat.ID)
 						}
 					}
-				}
-			}
+					g.shown = nil
+				})
+			})
 		})
-		ui.Row(c).Gap(14).AlignItems(ui.Center).Wrap().Children(func() {
+		ui.Row().Style(s.Gap(14), s.Align(s.Center), s.Wrap(true)).Children(func() {
 			// The style switch comes first: it decides which of the controls beside it apply.
-			if ui.Segmented(c, &g.style, w.styleLabel(all.Layered), w.styleLabel(all.TwoTone), w.styleLabel(all.LineStyle)).Label(w.style).Changed() {
-				// A category or a composite of one style need not exist in the next.
-				g.category, g.selName, g.active, g.shown = "", "", false, nil
-			}
-			ui.Row(c).Gap(6).Children(func() {
+			ui.Segmented(g.style, w.styleLabel(all.Layered), w.styleLabel(all.TwoTone), w.styleLabel(all.LineStyle)).
+				Label(w.style).
+				OnChange(func() {
+					// A category or a composite of one style need not exist in the next.
+					g.category.Set("")
+					g.selected.Set("")
+					g.active.Set(false)
+					g.shown = nil
+				})
+			ui.Row().Style(s.Gap(6)).Children(func() {
 				for i, a := range accents {
-					sw := ui.Box(c.Key(a.key)).Size(20, 20).Radius(10).Background(a.color).Label(w.accents[i]).Tooltip(w.accents[i]).Cursor(ui.CursorPointer)
-					if i == g.accent {
-						sw.Border(2, t.Text)
-					}
-					if sw.Clicked() {
-						g.accent = i
-					}
+					g.swatch(i, a.color, w.accents[i])
 				}
 			})
 			// What each style lets one set: the layered set its look, the line set its variant and
 			// stroke; the two-tone set only its colours, which the swatches give.
-			switch style {
-			case all.Layered:
-				ui.Segmented(c, &g.variant, w.color, w.soft).Label(w.look)
-			case all.LineStyle:
-				ui.Segmented(c, &g.lineVar, w.lineOutline, w.lineDuo, w.lineFill, w.lineTint).Label(w.variant)
-				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-					ui.Slider(c, &g.stroke, 1, 3).Label(w.stroke).Width(80).Step(0.25)
-					ui.Textf(c, "%.3g", g.stroke).FontSize(12).TextColor(t.TextMuted).Width(24)
-				})
-			}
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Slider(c, &g.size, 16, 64).Label(w.size).Width(96)
-				ui.Textf(c, "%.0f", g.size).FontSize(12).TextColor(t.TextMuted).Width(20)
+			ui.Show(ui.NewMemo(func() bool { return all.Style(g.style.Get()) == all.Layered }), func() {
+				ui.Segmented(g.variant, w.color, w.soft).Label(w.look)
 			})
-			ui.Spacer(c)
-			// Only the layered set has composites to hide.
-			if style == all.Layered {
-				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-					// A search looks through every version, so the switch has nothing to do meanwhile.
-					searching := strings.TrimSpace(g.query) != ""
-					sw := ui.Switch(c, &g.basesOnly).Label(w.basesOnly).Disabled(searching)
-					label := ui.Text(c, w.basesOnly).FontSize(13).MaxLines(1)
-					if searching {
-						sw.Tooltip(w.searchAll)
-						label.TextColor(t.TextMuted).Tooltip(w.searchAll)
-					}
+			ui.Show(ui.NewMemo(func() bool { return all.Style(g.style.Get()) == all.LineStyle }), func() {
+				ui.Segmented(g.lineVar, w.lineOutline, w.lineDuo, w.lineFill, w.lineTint).Label(w.variant)
+				ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+					ui.Slider(g.stroke, 1, 3).Label(w.stroke).Style(s.Width(80)).Step(0.25)
+					ui.Textf("%.3g", ui.NewMemo(func() float64 { return g.stroke.Get() })).
+						Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.Width(24))
 				})
-			}
+			})
+			ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+				ui.Slider(g.size, 16, 64).Label(w.size).Style(s.Width(96))
+				ui.Textf("%.0f", ui.NewMemo(func() float64 { return g.size.Get() })).
+					Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.Width(20))
+			})
+			ui.Spacer()
+			// Only the layered set has composites to hide.
+			ui.Show(ui.NewMemo(func() bool { return all.Style(g.style.Get()) == all.Layered }), func() {
+				// A search looks through every version, so the switch has nothing to do meanwhile.
+				searching := ui.NewMemo(func() bool { return strings.TrimSpace(g.query.Get()) != "" })
+				ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+					ui.Switch(g.basesOnly, w.basesOnly).Disabled(searching)
+					ui.Text(w.basesOnly).Style(
+						s.FontSize(13), s.MaxLines(1),
+						s.TextColor(func() s.Color {
+							if searching.Get() {
+								return s.Palette.TextMuted
+							}
+							return s.Palette.Text
+						}),
+					)
+				})
+			})
 		})
 	})
 }
 
-func (g *gallery) gridView(c *ui.Context, w words, entries []all.StyleEntry, compact bool) {
-	t := c.Theme()
-	if len(entries) == 0 {
-		ui.Column(c).Grow(1).Center().Children(func() {
-			ui.Text(c, w.empty).TextColor(t.TextMuted)
-		})
-		return
-	}
-	g.selIdx = -1
-	for i, e := range entries {
-		if e.Name == g.selName {
-			g.selIdx = i
-			break
-		}
-	}
-	// A version chosen while the grid shows bases only, from the details or a link, marks its base, lightly: the grid's own mark stays off, so that a click on the base chooses it.
-	group := -1
-	if e, ok := g.chosen(); ok && g.selIdx < 0 && e.Base != e.Name {
-		for i, x := range entries {
-			if x.Name == e.Base {
-				group = i
-				break
-			}
-		}
-	}
-	g.grid.Selected = &g.selIdx
-	g.advanceTour(c, entries)
-	g.building = g.building[:0]
-	cell := float32(g.size) + 60
-	grid := ui.GridView(c, &g.grid, len(entries), cell+28, cell, func(i int) {
-		e := entries[i]
-		// The card fills the grid's cell, which marks the chosen item itself with its border and background; the card only lights up under the pointer.
-		card := ui.Column(c.Key(e.Name)).Grow(1).Center().Gap(10).Padding(8).Radius(t.Radius).Cursor(ui.CursorPointer).Tooltip(e.Name)
-		// The grid builds a row or two beyond what shows; the tour plays only what does.
-		if card.InViewAmount(0.8) {
-			g.building = append(g.building, i)
-		}
-		switch {
-		case i == group:
-			card.Background(t.SurfacePressed)
-		case i != g.selIdx && card.Hovered():
-			card.Background(t.SurfaceHover)
-		}
-		card.Children(func() {
-			// pulsing and touring first, so that they end under the pointer too
-			pulse, tour := g.pulsing(c, e.Name), g.touring(c, e.Name)
-			g.draw(c, e, float32(g.size), pulse || tour || g.hoverAll || card.Hovered())
-			ui.Text(c, w.label(e)).FontSize(11).TextColor(t.TextMuted).MaxLines(1)
-		})
-	}).Grow(1).Padding(4, 12)
-	slices.Sort(g.building)
-	g.inView, g.building = g.building, g.inView
-	// Bring the chosen icon into view. The grid counts its columns from the window's width until it was laid out once, and when the count changes it scrolls to keep its rows; so the first frame leaves this for the next, and the request comes after the grid's own, which it overrides.
-	if g.scroll && g.laidOut {
-		switch {
-		case g.selIdx >= 0:
-			g.grid.ScrollTo(g.selIdx, ui.Center)
-		case group >= 0:
-			g.grid.ScrollTo(group, ui.Center)
-		}
-		g.scroll = false
-	} else if g.scroll {
-		c.After(16 * time.Millisecond)
-	}
-	g.laidOut = true
-	if grid.Changed() && g.selIdx >= 0 && g.selIdx < len(entries) {
-		g.selName, g.active = entries[g.selIdx].Name, false
-		g.dialog = compact
-		// The cards were built before the grid took the choice, so the one chosen starts playing in the next frame.
-		g.pulse, g.pulseAt = g.selName, c.Now()
-		c.After(time.Millisecond)
-	}
+// swatch is one accent's circle, with a border while it is the one chosen.
+func (g *gallery) swatch(i int, color s.Color, label string) {
+	chosen := ui.NewMemo(func() bool { return g.accent.Get() == i })
+	ui.Box().
+		Style(
+			s.Width(20), s.Height(20), s.Radius(10), s.Background(color), s.Cursor(s.CursorPointer),
+			s.Dynamic(func() s.Attr {
+				if chosen.Get() {
+					return s.Of(s.BorderWidth(2), s.BorderColor(s.Palette.Text))
+				}
+				return s.Attr{}
+			}),
+		).
+		Label(label).
+		Tooltip(label).
+		OnClick(func() { g.accent.Set(i) })
 }
 
-func (g *gallery) footer(c *ui.Context, w words, n int) {
-	t := c.Theme()
-	ui.Row(c).Padding(8, 20).Gap(6).AlignItems(ui.Center).BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
-		status := w.hint
-		if !c.Preferences().Hover() {
-			status = w.hintTouch
+func (g *gallery) gridView(w words, entries *ui.Memo[[]all.StyleEntry]) {
+	// The grid sits in the grown column itself, not in a branch of ui.Show: a branch is a group
+	// that takes its content's height, and a grid needs a bounded parent to scroll its rows.
+	grid := ui.GridView(entries, func(e all.StyleEntry) string { return e.Name }, func(e all.StyleEntry, r ui.ListRow) {
+		g.card(w, e)
+	}).
+		CellSize(float32(g.size.Peek())+88, float32(g.size.Peek())+60).
+		Select(g.selected).
+		Style(s.Grow(1), s.Padding(4, 12))
+	// Bring the chosen icon into view: the icon itself, or the base icon it is a version of when
+	// the grid shows bases only. A grid knows its rows only once a frame laid it out, so the ask
+	// comes after the frame, which also covers a choice the app made before mounting, as -pick.
+	// It asks once per choice, so a window at rest stays so.
+	scrolled := ""
+	ui.AfterFrame(func() {
+		name := g.selected.Get()
+		if name == "" || name == scrolled || !grid.Valid() {
+			return
 		}
-		if g.copied != "" {
-			status = fmt.Sprintf(w.copiedCall, g.copied)
+		scrolled = name
+		shown := entries.Get()
+		at := findEntry(shown, name)
+		if at < 0 {
+			if e, ok := g.chosen(); ok {
+				at = findEntry(shown, e.Base)
+			}
 		}
-		count := w.count
-		if g.basesShown() {
-			count = w.countBases
+		if at >= 0 {
+			grid.ScrollTo(at, s.Center)
 		}
-		ui.Textf(c, count+" · %s", n, all.Counts()[all.Style(g.style)], status).FontSize(12).TextColor(t.TextMuted).MaxLines(1).Shrink(1)
-		ui.Spacer(c)
-		muted := func(s string) { ui.Text(c, s).FontSize(12).TextColor(t.TextMuted) }
+	})
+	ui.Show(ui.NewMemo(func() bool { return len(entries.Get()) == 0 }), func() {
+		ui.Column().Style(s.Grow(1), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+			ui.Text(w.empty).Style(s.TextColor(s.Palette.TextMuted))
+		})
+	})
+}
+
+// card is one icon in the grid: the icon at the toolbar's size, its name under it, lit while the
+// pointer is over it or while it is chosen.
+func (g *gallery) card(w words, e all.StyleEntry) {
+	hovered := ui.NewSignal(false)
+	chosen := ui.NewMemo(func() bool { return g.selected.Get() == e.Name })
+	card := ui.Column().
+		Style(
+			s.Grow(1), s.Align(s.Center), s.Justify(s.Center), s.Gap(10), s.Padding(8), s.Radius(10),
+			s.Cursor(s.CursorPointer),
+			s.Dynamic(func() s.Attr {
+				switch {
+				case chosen.Get():
+					return s.Background(s.Palette.SurfacePressed)
+				case hovered.Get():
+					return s.Background(s.Palette.SurfaceHover)
+				}
+				return s.Attr{}
+			}),
+		).
+		Tooltip(e.Name).
+		OnHover(hovered.Set).
+		OnClick(func() { g.choose(e.Name) })
+	// The tour plays what shows, so each card tells whether it does.
+	g.trackInView(e.Name, card.InView(ui.InViewOptions{Amount: 0.8}))
+	card.Children(func() {
+		// What plays on its own joins the pointer: the icon just chosen, the tour's, or every one
+		// while the flags hold them.
+		plays := ui.NewMemo(func() bool { return hovered.Get() || g.beat(e.Name) })
+		g.draw(e, float32(g.size.Peek()), plays)
+		ui.Text(w.label(e)).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted), s.MaxLines(1))
+	})
+}
+
+func (g *gallery) footer(w words, entries *ui.Memo[[]all.StyleEntry]) {
+	ui.Row().Style(s.Padding(8, 20), s.Gap(6), s.Align(s.Center), s.BorderWidth(1, 0, 0, 0), s.BorderColor(s.Palette.Border)).Children(func() {
+		ui.Text(ui.NewMemo(func() string {
+			shown, total := len(entries.Get()), all.Counts()[all.Style(g.style.Get())]
+			count := fmt.Sprintf(w.count, shown, total)
+			if g.basesShown() {
+				count = fmt.Sprintf(w.countBases, shown, total)
+			}
+			status := w.hint
+			if !ui.Current().Preferences().Hover() {
+				status = w.hintTouch
+			}
+			if copied := g.copied.Get(); copied != "" {
+				status = fmt.Sprintf(w.copiedCall, copied)
+			}
+			return count + " · " + status
+		})).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.MaxLines(1), s.Shrink(1))
+		ui.Spacer()
+		muted := func(text string) {
+			ui.Text(text).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+		}
 		muted(w.credit)
-		ui.Link(c, w.upstream, upstreamURL).FontSize(12)
+		ui.Link(w.upstream, upstreamURL).Style(s.FontSize(12))
 		muted("(" + w.mit + ") · " + w.unofficial + " · " + w.drawnBy)
 	})
 }

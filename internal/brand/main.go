@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 
 	"github.com/JieSmart/mygo-kubai-icons/kubai"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -26,10 +27,10 @@ func main() {
 // logo is the shapes icon at rest, 512 px square with room for its shadow.
 func logo() *image.RGBA {
 	const side, size = 256, 200
-	return ui.Render(func(c *ui.Context) {
-		ui.Box(c).Size(side, side).Children(func() {
-			ui.Box(c).Absolute().Left((side-size)/2).Top((side-size)/2-6).Size(size, size).Children(func() {
-				kubai.Shapes().View(c, kubai.Options{Size: size, Still: true})
+	return ui.Render(func() {
+		ui.Box().Style(s.Width(side), s.Height(side)).Children(func() {
+			ui.Box().Style(s.Position(s.Absolute), s.Left((side-size)/2), s.Top((side-size)/2-6), s.Width(size), s.Height(size)).Children(func() {
+				kubai.Shapes().View(kubai.Options{Size: size, Still: true})
 			})
 		})
 	}, side, side, 2)
@@ -39,15 +40,15 @@ func logo() *image.RGBA {
 func preview() *image.RGBA {
 	const w, h = 640, 320
 	row := []*kubai.Icon{kubai.FolderOpen(), kubai.MailOpen(), kubai.Calendar(), kubai.BellCheck(), kubai.LockOpen(), kubai.Rocket(), kubai.Camera(), kubai.Send()}
-	return ui.Render(func(c *ui.Context) {
-		ui.Row(c).Size(w, h).Background(ui.Hex("#F4F7FF")).Padding(0, 44).Gap(36).Center().Children(func() {
-			kubai.Shapes().View(c, kubai.Options{Size: 132, Still: true})
-			ui.Column(c).Gap(10).Children(func() {
-				ui.Text(c, "Kubai Icons for MyGo").FontSize(34).Bold().TextColor(ui.Hex("#1B2440"))
-				ui.Text(c, "3,136 icons that move on hover, for MyGo native UI.").FontSize(15).TextColor(ui.Hex("#56607A"))
-				ui.Row(c).Gap(14).Padding(14, 0, 0, 0).Children(func() {
-					for i, ic := range row {
-						ic.View(c.Key(i), kubai.Options{Size: 30, Still: true, SemanticBadge: true})
+	return ui.Render(func() {
+		ui.Row().Style(s.Width(w), s.Height(h), s.Background(s.Hex("#F4F7FF")), s.Padding(0, 44), s.Gap(36), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+			kubai.Shapes().View(kubai.Options{Size: 132, Still: true})
+			ui.Column().Style(s.Gap(10)).Children(func() {
+				ui.Text("Kubai Icons for MyGo").Style(s.FontSize(34), s.FontWeight(s.Bold), s.TextColor(s.Hex("#1B2440")))
+				ui.Text("3,136 icons that move on hover, for MyGo native UI.").Style(s.FontSize(15), s.TextColor(s.Hex("#56607A")))
+				ui.Row().Style(s.Gap(14), s.Padding(14, 0, 0, 0)).Children(func() {
+					for _, ic := range row {
+						ic.View(kubai.Options{Size: 30, Still: true, SemanticBadge: true})
 					}
 				})
 			})

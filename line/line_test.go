@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/style"
 )
 
 const upstream = "../../.kubai-icons-upstream"
@@ -262,7 +262,7 @@ func TestBendKeepsArcs(t *testing.T) {
 	if !strings.Contains(got, "8") || !strings.Contains(got, "16") {
 		t.Fatalf("scale not applied: %s", got)
 	}
-	var _ = ui.Color{}
+	var _ = style.Color{}
 }
 
 // TestVariantTokens checks the colour each variant's tokens resolve to, so the styles read as

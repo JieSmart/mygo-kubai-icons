@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/style"
 )
 
 // upstream is the checkout of kubai087/kubai-icons the icons are generated from, whose own
@@ -204,7 +204,7 @@ func TestCount(t *testing.T) {
 
 func TestDefaultLight(t *testing.T) {
 	// The light tone upstream derives is the primary at 40% over white.
-	c := ui.Hex("#5393FF").Mix(ui.Hex("#FFFFFF"), 0.6)
+	c := style.Hex("#5393FF").Mix(style.Hex("#FFFFFF"), 0.6)
 	if got := hexOf(c); got != "#BAD4FF" {
 		t.Fatalf("light tone %s", got)
 	}

@@ -33,11 +33,11 @@ func TestStartsOnBases(t *testing.T) {
 // TestSearchFindsVersions checks that a search finds versions while the switch shows bases only.
 func TestSearchFindsVersions(t *testing.T) {
 	g := newGallery()
-	g.query = "folder-plus"
+	g.query.Set("folder-plus")
 	if !slices.ContainsFunc(g.filtered(), func(e all.StyleEntry) bool { return e.Name == "folder-plus" }) {
 		t.Fatal("a search for folder-plus does not find it")
 	}
-	g.query = ""
+	g.query.Set("")
 	if slices.ContainsFunc(g.filtered(), func(e all.StyleEntry) bool { return e.Name == "folder-plus" }) {
 		t.Fatal("folder-plus stays in the grid of bases once the search is cleared")
 	}
@@ -56,14 +56,14 @@ func TestFooterCountsBases(t *testing.T) {
 // TestVersionMarksItsBase checks that a version chosen while the grid shows bases, as a link to it does, brings its base into view, and that a click on the base chooses it.
 func TestVersionMarksItsBase(t *testing.T) {
 	g := newGallery()
-	g.selName = "folder-plus"
+	g.selected.Set("folder-plus")
 	tt := ui.NewTesterWith(g.view, 1280, 820, ui.TesterOptions{})
 	tt.Advance(100 * time.Millisecond)
 	if err := tt.Click("folder"); err != nil {
 		t.Fatalf("folder is not in view: %v", err)
 	}
 	tt.Advance(50 * time.Millisecond)
-	if g.selName != "folder" {
-		t.Fatalf("clicking folder chose %q", g.selName)
+	if got := g.selected.Peek(); got != "folder" {
+		t.Fatalf("clicking folder chose %q", got)
 	}
 }

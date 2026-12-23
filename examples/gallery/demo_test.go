@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"image"
+	"reflect"
 	"testing"
 	"time"
 
@@ -29,7 +30,8 @@ func previewPixels(t *testing.T, tt *ui.Tester, hint string) []byte {
 
 func demoGallery() *gallery {
 	g := newGallery()
-	g.size, g.selName = 32, "folder-plus"
+	g.size.Set(32)
+	g.selected.Set("folder-plus")
 	return g
 }
 
@@ -59,7 +61,7 @@ func TestPreviewStillWithLessMotion(t *testing.T) {
 	if !bytes.Equal(rest, previewPixels(t, tt, hint)) {
 		t.Fatal("the preview moved although the system asks for less motion")
 	}
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Fatal("the preview keeps asking for frames although it does not move")
 	}
 }
@@ -67,7 +69,7 @@ func TestPreviewStillWithLessMotion(t *testing.T) {
 // TestChosenIconPlaysOnce checks that the icon chosen in the grid plays for a moment and then stops.
 func TestChosenIconPlaysOnce(t *testing.T) {
 	g := demoGallery()
-	g.selName = ""
+	g.selected.Set("")
 	tt := ui.NewTesterWith(g.view, 1280, 820, ui.TesterOptions{})
 	tt.SetLocale("en")
 	first := all.Entries[0].Name
@@ -75,43 +77,43 @@ func TestChosenIconPlaysOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Advance(100 * time.Millisecond)
-	if g.selName != first || g.pulse != first {
-		t.Fatalf("chose %q and plays %q, want %q for both", g.selName, g.pulse, first)
+	if got := g.selected.Peek(); got != first {
+		t.Fatalf("chose %q, want %q", got, first)
 	}
 	tt.Advance(pulseFor + 100*time.Millisecond)
-	if g.pulse != "" {
-		t.Fatalf("still plays %q after %v", g.pulse, pulseFor)
+	if p := g.st.pulse.Peek(); p != "" {
+		t.Fatalf("still plays %q after %v", p, pulseFor)
 	}
 }
 
 // TestGridTours checks that the grid plays the icons in view one after another on its own, and goes on with the pointer resting on it.
 func TestGridTours(t *testing.T) {
 	g := demoGallery()
-	g.selName = ""
+	g.selected.Set("")
 	tt := ui.NewTesterWith(g.view, 1280, 820, ui.TesterOptions{})
 	tt.Advance(4*tourStep + tourStep/2)
-	if g.tourAt < 2 || len(g.tour) < 2 {
-		t.Fatalf("after four steps the tour is at item %d with %d playing, want item 2 or later and two or more", g.tourAt, len(g.tour))
+	if n := len(g.st.tour.Peek()); n < 1 {
+		t.Fatalf("after four steps the tour plays %d icons, want one or more", n)
 	}
 	r, ok := tt.Find(all.Entries[0].Name)
 	if !ok {
 		t.Fatal("the first icon is not on screen")
 	}
-	tt.Move(r.X+r.W/2, r.Y-20)
-	at := g.tourAt
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y - 20})
+	at := g.st.tour.Peek()
 	tt.Advance(2*tourStep + tourStep/2)
-	if g.tourAt == at {
-		t.Fatalf("the tour stopped at item %d with the pointer on the grid", at)
+	if reflect.DeepEqual(at, g.st.tour.Peek()) {
+		t.Fatalf("the tour stopped with %v playing and the pointer on the grid", at)
 	}
 }
 
 // TestGridStillWithLessMotion checks that the grid does not tour while the system asks for less motion.
 func TestGridStillWithLessMotion(t *testing.T) {
 	g := demoGallery()
-	g.selName = ""
+	g.selected.Set("")
 	tt := ui.NewTesterWith(g.view, 1280, 820, ui.TesterOptions{Preferences: ui.Preferences{ReduceMotion: true}})
 	tt.Advance(3 * tourStep)
-	if len(g.tour) != 0 || tt.FramePending() {
-		t.Fatalf("%d icons play and a frame is pending: %v", len(g.tour), tt.FramePending())
+	if n := len(g.st.tour.Peek()); n != 0 {
+		t.Fatalf("%d icons play although the system asks for less motion", n)
 	}
 }

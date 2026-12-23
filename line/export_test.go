@@ -4,7 +4,7 @@ package line
 
 import (
 	"github.com/JieSmart/mygo-kubai-icons/internal/anim"
-	"github.com/egoist/mygo/ui"
+	s "github.com/egoist/mygo/style"
 )
 
 // MarkupAt returns the icon's markup at hover progress v for the given options.
@@ -23,7 +23,7 @@ func (ic *Icon) MarkupAt(o Options, v float64) string {
 func (ic *Icon) Widths() []float32 { return ic.widths }
 
 // DefaultOptions is the options MarkupAt uses when the tests give none.
-func DefaultOptions() Options { return Options{Color: ui.Hex("#5393FF")} }
+func DefaultOptions() Options { return Options{Color: s.Hex("#5393FF")} }
 
 // The tokens resolve leaves, for the tests to check the colours a variant gives.
 func Tokens() (light, fill, badge, prim string) { return tokLight, tokFill, tokBadge, tokPrim }

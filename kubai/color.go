@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/style"
 )
 
 // Every colour in an icon is written against the reference blue #5393FF and moved to the chosen accent by its relative lightness, as upstream's color.js does.
@@ -15,7 +15,7 @@ import (
 var ref = [3]float64{83, 147, 255}
 
 // DefaultColor is the accent icons take when Options.Color is unset.
-var DefaultColor = ui.Hex("#5393FF")
+var DefaultColor = style.Hex("#5393FF")
 
 type rgb [3]float64
 
@@ -36,7 +36,7 @@ func (c rgb) hex() string {
 	return fmt.Sprintf("#%02X%02X%02X", b[0], b[1], b[2])
 }
 
-func colorRGB(c ui.Color) rgb { return rgb{float64(c.R), float64(c.G), float64(c.B)} }
+func colorRGB(c style.Color) rgb { return rgb{float64(c.R), float64(c.G), float64(c.B)} }
 
 // tint moves the reference colour src to the accent sel.
 func tint(src string, sel rgb) string {
@@ -73,7 +73,7 @@ type paint struct {
 	badge string // a hex ink for every badge, or "" for each badge's own default
 }
 
-func newPaint(accent ui.Color, v Variant, badge string) paint {
+func newPaint(accent style.Color, v Variant, badge string) paint {
 	a := colorRGB(accent)
 	if v == Soft {
 		var e rgb

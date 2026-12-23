@@ -20,36 +20,36 @@ func TestSwitchCost(t *testing.T) {
 		t.Skip("reports timings only; run with -v")
 	}
 	g := newGallery()
-	g.size = 32
-	g.selName = "folder-plus"
+	g.size.Set(32)
+	g.selected.Set("folder-plus")
 	t.Logf("first frame        %v", render(g))
 	t.Logf("same frame again   %v", render(g))
-	g.accent = 2
+	g.accent.Set(2)
 	t.Logf("accent → pink      %v", render(g))
 	t.Logf("  again            %v", render(g))
-	g.variant = 1
+	g.variant.Set(1)
 	t.Logf("variant → soft     %v", render(g))
-	g.size = 48
+	g.size.Set(48)
 	t.Logf("size → 48          %v", render(g))
-	g.category = "devices"
+	g.category.Set("devices")
 	t.Logf("category devices   %v", render(g))
-	g.category = "food"
+	g.category.Set("food")
 	t.Logf("category food      %v", render(g))
-	g.category = "devices"
+	g.category.Set("devices")
 	t.Logf("back to devices    %v", render(g))
-	g.accent = 0
+	g.accent.Set(0)
 	t.Logf("accent → blue      %v", render(g))
 }
 
 // BenchmarkSwitch renders the frames of switching back and forth between two accents, for a CPU profile of a switch.
 func BenchmarkSwitch(b *testing.B) {
 	g := newGallery()
-	g.size = 32
-	g.selName = "folder-plus"
+	g.size.Set(32)
+	g.selected.Set("folder-plus")
 	render(g)
 	for i := range b.N {
-		g.accent = i % 2 * 2
-		g.category = []string{"", "devices", "food"}[i%3]
+		g.accent.Set(i % 2 * 2)
+		g.category.Set([]string{"", "devices", "food"}[i%3])
 		render(g)
 	}
 }
@@ -57,8 +57,8 @@ func BenchmarkSwitch(b *testing.B) {
 // BenchmarkSteady renders the same frame again and again, the cost of every frame of a hover animation.
 func BenchmarkSteady(b *testing.B) {
 	g := newGallery()
-	g.size = 32
-	g.selName = "folder-plus"
+	g.size.Set(32)
+	g.selected.Set("folder-plus")
 	render(g)
 	for range b.N {
 		render(g)

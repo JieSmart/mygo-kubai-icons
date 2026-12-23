@@ -14,11 +14,11 @@
 
 | 风格 | 包 | 数量 | 说明 |
 |---|---|---|---|
-| 面性 | `kubai` | 3,136 | 主色实心、白色标记、带投影，每个基础图标附角标组合版和加斜杠版。31 单位画布。 |
-| 双色面性 | `duotone` | 808 | 16 单位网格上的实心图标，浅色主体配主色点缀。 |
-| 线性 | `line` | 1,444 | 24 单位网格、SF Symbols 风格的描边图标，四种变体。线宽按所给的值绘制，大于 0 即可，不限档位。 |
+| 面性 | `kubai` | 3,168 | 主色实心、白色标记、带投影，每个基础图标附角标组合版和加斜杠版。31 单位画布。 |
+| 双色面性 | `duotone` | 822 | 16 单位网格上的实心图标，浅色主体配主色点缀。 |
+| 线性 | `line` | 1,463 | 24 单位网格、SF Symbols 风格的描边图标，四种变体。线宽按所给的值绘制，大于 0 即可，不限档位。 |
 
-合计 5,388 个图标，全部生成自 [kubai087/kubai-icons](https://github.com/kubai087/kubai-icons) 0.23.1。
+合计 5,453 个图标，全部生成自 [kubai087/kubai-icons](https://github.com/kubai087/kubai-icons) 0.32.0。
 
 ![MyGo 绘制的图标在播放悬停动画](.github/assets/motion.gif)
 
@@ -28,8 +28,8 @@
 
 本仓库是 [yldm-tech/mygo-kubai-icons](https://github.com/yldm-tech/mygo-kubai-icons) 的分支，
 运行时和生成器都来自原仓库。另建一份有三个原因：原仓库只做了面性一套，且停在 kubai-icons 0.4.1
-（2,901 个图标）；这里补齐了双色面性和线性两套（合计 5,388 个），重新生成到 0.23.1，
-并把模块对齐到 MyGo v0.11.1。模块路径跟着分支走，`go get` 不会拿到旧的那份。
+（2,901 个图标）；这里补齐了双色面性和线性两套（合计 5,453 个），重新生成到 0.32.0，
+并把模块对齐到 MyGo v1.0.0-beta.15。模块路径跟着分支走，`go get` 不会拿到旧的那份。
 完整说明与致谢见 [NOTICE.md](NOTICE.md)。
 
 ## 安装
@@ -38,7 +38,7 @@
 go get github.com/JieSmart/mygo-kubai-icons@latest
 ```
 
-需要 Go 1.27.3 和 MyGo v0.11.1 或更高版本。版本号遵循语义化版本，每个[发布版本](https://github.com/JieSmart/mygo-kubai-icons/releases)都列出了改动。
+需要 Go 1.27.3 和 MyGo v1.0.0-beta.15 或更高版本。版本号遵循语义化版本，每个[发布版本](https://github.com/JieSmart/mygo-kubai-icons/releases)都列出了改动。
 
 ## 用法
 
@@ -47,17 +47,18 @@ go get github.com/JieSmart/mygo-kubai-icons@latest
 ```go
 import (
 	"github.com/egoist/mygo/ui"
+	s "github.com/egoist/mygo/style"
 	"github.com/JieSmart/mygo-kubai-icons/duotone"
 	"github.com/JieSmart/mygo-kubai-icons/kubai"
 	"github.com/JieSmart/mygo-kubai-icons/line"
 )
 
-func sidebar(c *ui.Context) {
-	ui.Row(c).Gap(8).Children(func() {
-		kubai.Folder().View(c, kubai.Options{Size: 24})
-		duotone.Folder().View(c, duotone.Options{Size: 24})
-		line.Folder().View(c, line.Options{Size: 24})
-		ui.Text(c, "Documents")
+func sidebar() {
+	ui.Row().Style(s.Gap(8)).Children(func() {
+		kubai.Folder().View(kubai.Options{Size: 24})
+		duotone.Folder().View(duotone.Options{Size: 24})
+		line.Folder().View(line.Options{Size: 24})
+		ui.Text("Documents")
 	})
 }
 ```
@@ -72,9 +73,9 @@ func sidebar(c *ui.Context) {
 | `Color` | 主色，图标的所有颜色都由它推导，默认 `kubai.DefaultColor`（#5393FF）。 |
 | `Variant` | `kubai.Color`，或清透风格 `kubai.Soft`。 |
 | `BadgeColor`、`SemanticBadge` | 角标圆盘的颜色，或使用各角标自带的语义色：加是绿色，删是红色。 |
-| `Hovered` | 按悬停状态播放动画，让父元素来驱动：`Options{Hovered: row.Hovered()}`。 |
+| `Hovered` | 由应用驱动悬停动画，好让父元素来播放：`Options{Hovered: hovered}`，`hovered` 是 `*ui.Signal[bool]`、memo 或函数；为 nil 时跟随指针。 |
 | `Still` | 不响应指针。 |
-| `Active` | 点击切换类图标（`Icon.Tap()`，比如书签）的已选中状态。 |
+| `Active` | 点击切换类图标（`Icon.Tap()`，比如书签）的已选中状态，取 `*ui.Signal[bool]`。 |
 | `NoShadow` | 不画投影。 |
 | `Label` | 给辅助技术的名称；不设置时视为装饰元素。 |
 
@@ -110,18 +111,18 @@ func sidebar(c *ui.Context) {
 for _, f := range all.Lookup("folder") {
 	switch f.Style {
 	case all.Layered:
-		f.Layered.View(c, kubai.Options{Size: 24})
+		f.Layered.View(kubai.Options{Size: 24})
 	case all.TwoTone:
-		f.TwoToneIcon.View(c, duotone.Options{Size: 24})
+		f.TwoToneIcon.View(duotone.Options{Size: 24})
 	case all.LineStyle:
-		f.LineIcon.View(c, line.Options{Size: 24})
+		f.LineIcon.View(line.Options{Size: 24})
 	}
 }
 ```
 
 ```go
 for _, e := range all.Browse(all.LineStyle) {
-	e.Line().View(c, line.Options{Size: 24}) // 该风格自己的类型
+	e.Line().View(line.Options{Size: 24}) // 该风格自己的类型
 }
 ```
 
@@ -178,7 +179,7 @@ MyGo 的 SVG 渲染器不画滤镜，也不画文字，因此：
 
 ```sh
 git clone https://github.com/kubai087/kubai-icons ../kubai-icons
-git -C ../kubai-icons checkout kubai-icons@0.23.1   # 或更新的版本
+git -C ../kubai-icons checkout kubai-icons@0.32.0   # 或更新的版本
 node gen/generate.mjs --upstream ../kubai-icons     # 面性
 node gen/duotone.mjs  --upstream ../kubai-icons     # 双色面性
 node gen/line.mjs     --upstream ../kubai-icons     # 线性

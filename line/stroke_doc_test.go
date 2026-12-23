@@ -3,7 +3,7 @@ package line
 import (
 	"testing"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/style"
 )
 
 // TestStrokeIsNotThreeSteps pins the claim the docs now make: every width between 1 and 3
@@ -36,5 +36,5 @@ func TestGeometrySnapshotsAreThree(t *testing.T) {
 			t.Fatalf("snapshot %d is %v, want %v", i, w, want[i])
 		}
 	}
-	var _ = ui.Color{}
+	var _ = style.Color{}
 }

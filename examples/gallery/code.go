@@ -4,29 +4,38 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // codePalette colours Go as GitHub's light and dark themes do.
 type codePalette struct {
-	plain, pkg, fn, typ, field, str, num, keyword ui.Color
+	plain, pkg, fn, typ, field, str, num, keyword style.Color
 }
 
 var (
 	lightCode = codePalette{
-		plain: ui.Hex("#1F2328"), pkg: ui.Hex("#57606A"), fn: ui.Hex("#8250DF"), typ: ui.Hex("#953800"),
-		field: ui.Hex("#0550AE"), str: ui.Hex("#0A3069"), num: ui.Hex("#0550AE"), keyword: ui.Hex("#CF222E"),
+		plain: style.Hex("#1F2328"), pkg: style.Hex("#57606A"), fn: style.Hex("#8250DF"), typ: style.Hex("#953800"),
+		field: style.Hex("#0550AE"), str: style.Hex("#0A3069"), num: style.Hex("#0550AE"), keyword: style.Hex("#CF222E"),
 	}
 	darkCode = codePalette{
-		plain: ui.Hex("#E6EDF3"), pkg: ui.Hex("#8B949E"), fn: ui.Hex("#D2A8FF"), typ: ui.Hex("#FFA657"),
-		field: ui.Hex("#79C0FF"), str: ui.Hex("#A5D6FF"), num: ui.Hex("#79C0FF"), keyword: ui.Hex("#FF7B72"),
+		plain: style.Hex("#E6EDF3"), pkg: style.Hex("#8B949E"), fn: style.Hex("#D2A8FF"), typ: style.Hex("#FFA657"),
+		field: style.Hex("#79C0FF"), str: style.Hex("#A5D6FF"), num: style.Hex("#79C0FF"), keyword: style.Hex("#FF7B72"),
 	}
 )
 
 var goToken = regexp.MustCompile(`"[^"]*"|[0-9]+(?:\.[0-9]+)?|[A-Za-z_][A-Za-z0-9_]*|\s+|.`)
 
 // packages are the package names the gallery's code uses.
-var packages = map[string]bool{"kubai": true, "ui": true}
+var packages = map[string]bool{"kubai": true, "ui": true, "s": true}
+
+// codePaletteFor is the palette of the appearance the window shows.
+func codePaletteFor(dark bool) codePalette {
+	if dark {
+		return darkCode
+	}
+	return lightCode
+}
 
 // highlight splits the Go code the gallery writes into spans coloured by what each token is: a package, a function or method called, a type or constant, a field, a string, a number or true and false.
 func highlight(code string, pal codePalette) []ui.Span {
@@ -39,7 +48,10 @@ func highlight(code string, pal codePalette) []ui.Span {
 		}
 		return ""
 	}
+	// The colours of the run being built, so that neighbours of one colour join: the text has few
+	// spans, and the shape of one run's style is kept rather than taken apart.
 	spans := make([]ui.Span, 0, len(toks))
+	var last style.Color
 	for i, tok := range toks {
 		col := pal.plain
 		switch {
@@ -61,12 +73,12 @@ func highlight(code string, pal codePalette) []ui.Span {
 				col = pal.typ
 			}
 		}
-		// Neighbours of one colour join, so that the text has few spans.
-		if k := len(spans) - 1; k >= 0 && spans[k].Color == col {
+		if k := len(spans) - 1; k >= 0 && last == col {
 			spans[k].Text += tok
 			continue
 		}
-		spans = append(spans, ui.Span{Text: tok, Color: col})
+		last = col
+		spans = append(spans, ui.Span{Text: tok, Style: style.TextColor(col)})
 	}
 	return spans
 }

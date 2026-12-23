@@ -118,7 +118,8 @@ var chinese = words{
 }
 
 // say picks the language the app shows: Chinese for any zh locale, English otherwise.
-func say(c *ui.Context) words {
+func say() words {
+	c := ui.Current()
 	if strings.HasPrefix(c.Locale(), "zh") {
 		return chinese
 	}

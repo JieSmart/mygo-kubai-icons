@@ -25,11 +25,14 @@ func main() {
 	every := flag.Bool("all", false, "start with every version in the grid, not only base icons")
 	flag.Parse()
 	g := newGallery()
-	g.query, g.size, g.hoverAll, g.selName = *query, *size, *hover, *pick
+	g.query.Set(*query)
+	g.size.Set(*size)
+	g.hoverAll = *hover
+	g.selected.Set(*pick)
 	if *soft {
-		g.variant = 1
+		g.variant.Set(1)
 	}
-	g.basesOnly = !*every
+	g.basesOnly.Set(!*every)
 	// The gallery is written in English and Chinese; MyGo shows the one the user reads, in its own controls too. MYGO_LOCALE=en forces one.
 	mygo.App.SetLanguages("en", "zh-Hans")
 	mygo.App.WhenReady(func() {

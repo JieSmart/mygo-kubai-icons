@@ -12,6 +12,7 @@ import (
 
 	"github.com/JieSmart/mygo-kubai-icons/all"
 	"github.com/JieSmart/mygo-kubai-icons/kubai"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -46,10 +47,10 @@ func TestWriteFrames(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			img := ui.Render(func(c *ui.Context) {
-				ui.Box(c).Size(px, px).Children(func() {
-					ui.Box(c).Absolute().Left(off).Top(off).Size(size, size).Children(func() {
-						ic.Frame(c, kubai.Options{}, size, v)
+			img := ui.Render(func() {
+				ui.Box().Style(s.Width(px), s.Height(px)).Children(func() {
+					ui.Box().Style(s.Position(s.Absolute), s.Left(off), s.Top(off), s.Width(size), s.Height(size)).Children(func() {
+						ic.Frame(kubai.Options{}, size, v)
 					})
 				})
 			}, px, px, 1)
