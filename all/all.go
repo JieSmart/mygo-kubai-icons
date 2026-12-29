@@ -210,3 +210,6 @@ func Counts() map[Style]int {
 		LineStyle: len(Line),
 	}
 }
+
+// Total returns how many icons the three styles hold together.
+func Total() int { return len(Entries) + len(Duotone) + len(Line) }

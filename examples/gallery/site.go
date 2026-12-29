@@ -49,12 +49,14 @@ var links = []struct {
 // categoryIcons is the icon each category shows in the sidebar.
 var categoryIcons = map[string]func() *kubai.Icon{
 	"files": kubai.Folder, "text": kubai.Bold, "interface": kubai.Bookmark, "layout": kubai.LayoutDashboard,
-	"arrows": kubai.ArrowRight, "communication": kubai.Mail, "people": kubai.Hand, "security": kubai.Lock,
-	"devices": kubai.Smartphone, "media": kubai.Camera, "charts": kubai.ChartBar, "commerce": kubai.CreditCard,
-	"time": kubai.Clock, "weather": kubai.CloudSun, "nature": kubai.Flower, "home": kubai.Armchair,
-	"food": kubai.Burger, "travel": kubai.Compass, "transport": kubai.Car, "tools": kubai.Hammer,
-	"development": kubai.Code, "science": kubai.Atom, "education": kubai.GraduationCap, "health": kubai.HeartPulse,
-	"sports": kubai.Basketball, "shapes": kubai.Shapes,
+	"arrows": kubai.ArrowRight, "communication": kubai.Mail, "people": kubai.Hand, "clothing": kubai.Shirt,
+	"security": kubai.Lock, "devices": kubai.Smartphone, "power": kubai.BatteryFull, "media": kubai.Camera,
+	"music": kubai.Music, "charts": kubai.ChartBar, "commerce": kubai.CreditCard, "time": kubai.Clock,
+	"weather": kubai.CloudSun, "nature": kubai.Flower, "animals": kubai.Dog, "home": kubai.Armchair,
+	"kitchen": kubai.ChefHat, "buildings": kubai.BuildingOffice, "food": kubai.Burger, "travel": kubai.Compass,
+	"transport": kubai.Car, "tools": kubai.Hammer, "development": kubai.Code, "science": kubai.Atom,
+	"education": kubai.GraduationCap, "health": kubai.HeartPulse, "sports": kubai.Basketball,
+	"games": kubai.Gamepad, "shapes": kubai.Shapes,
 }
 
 // gallery is the app's model. Every part the view shows is a signal: the view runs once, so
@@ -240,7 +242,7 @@ func (g *gallery) header(w words, compact, roomy *ui.Memo[bool]) {
 		ui.Column().Style(s.Gap(2), s.Shrink(1)).Children(func() {
 			ui.Text(w.title).Style(s.FontSize(18), s.FontWeight(s.Bold))
 			ui.Show(ui.NewMemo(func() bool { return !compact.Get() }), func() {
-				ui.Text(w.tagline).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.MaxLines(1))
+				ui.Text(fmt.Sprintf(w.tagline, all.Total())).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.MaxLines(1))
 			})
 		})
 		ui.Spacer()

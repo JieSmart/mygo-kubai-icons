@@ -28,7 +28,7 @@ type words struct {
 
 var english = words{
 	title:     "Kubai Icons for MyGo",
-	tagline:   "5,388 icons in three styles that move on hover, drawn by MyGo native UI",
+	tagline:   "%d icons in three styles that move on hover, drawn by MyGo native UI",
 	install:   "go get github.com/JieSmart/mygo-kubai-icons",
 	copy:      "Copy",
 	copied:    "Copied",
@@ -74,7 +74,7 @@ var english = words{
 var chinese = words{
 	zh:        true,
 	title:     "Kubai Icons for MyGo",
-	tagline:   "三套风格共 5,388 个悬停会动的图标，由 MyGo 原生 UI 绘制",
+	tagline:   "三套风格共 %d 个悬停会动的图标，由 MyGo 原生 UI 绘制",
 	install:   "go get github.com/JieSmart/mygo-kubai-icons",
 	copy:      "复制",
 	copied:    "已复制",
