@@ -5,8 +5,8 @@ metadata:
   version: "1.0.0"
   display_name: "Kubai Icons for MyGo"
   display_name_en: "Kubai Icons for MyGo"
-  description_zh: "从三套现成图标里取一个放进 MyGo 界面：面性 3,168、双色面性 822、线性 1,463，悬停时按图标含义动起来。只取用，不绘制。"
-  description_en: "Puts an existing Kubai icon into a MyGo native UI: 3,168 layered, 822 two-tone, 1,463 line icons, moving on hover. Pick one, do not draw one."
+  description_zh: "从三套现成图标里取一个放进 MyGo 界面：面性 3,169、双色面性 822、线性 1,663，悬停时按图标含义动起来。只取用，不绘制。"
+  description_en: "Puts an existing Kubai icon into a MyGo native UI: 3,169 layered, 822 two-tone, 1,663 line icons, moving on hover. Pick one, do not draw one."
 ---
 
 # Kubai Icons for MyGo
@@ -29,7 +29,7 @@ metadata:
 go get github.com/JieSmart/mygo-kubai-icons@latest
 ```
 
-要求 Go 1.27.3 和 MyGo v1.0.0-beta.15 以上，与 `go.mod` 一致。图标数据生成自 kubai-icons 0.32.0。
+要求 Go 1.27.3 和 MyGo v1.0.0-beta.18 以上，与 `go.mod` 一致。图标数据生成自 kubai-icons 0.37.0。
 
 ## 先查，再写
 

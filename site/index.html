@@ -68,12 +68,12 @@
     <main id="loader">
       <img src="logo.png" alt="" />
       <h1>Kubai Icons for MyGo</h1>
-      <p class="tagline" id="tagline">5,388 icons in three styles that move on hover, drawn by MyGo native UI</p>
+      <p class="tagline" id="tagline">5,654 icons in three styles that move on hover, drawn by MyGo native UI</p>
       <div class="bar" role="progressbar" aria-label="Loading the gallery"><div id="bar"></div></div>
       <p id="status">Loading the gallery…</p>
       <section class="about" id="about">
-        <p id="about-text">Kubai Icons for MyGo brings the 5,388 icons of <a href="https://icons.kubai.design/">Kubai Icons</a>, in its three styles, to <a href="https://github.com/egoist/mygo">MyGo</a> native UI in Go. A folder opens, an envelope unseals, a calendar turns to the next day: each icon moves on hover, and MyGo draws it itself, with no web view. Pick a style, a colour and a size, and copy the Go code. An unofficial port; the icons are MIT licensed.</p>
-        <p id="fork-note">A fork of <a href="https://github.com/yldm-tech/mygo-kubai-icons">yldm-tech/mygo-kubai-icons</a>, which holds the runtime this one grew from. It exists because that repository covered only the layered style, at kubai-icons 0.4.1; this one adds the two-tone and line styles, regenerates all three from 0.23.1, and moves to MyGo v0.11.1. <a href="https://github.com/JieSmart/mygo-kubai-icons/blob/main/NOTICE.md">Notice and credits</a>.</p>
+        <p id="about-text">Kubai Icons for MyGo brings the 5,654 icons of <a href="https://icons.kubai.design/">Kubai Icons</a>, in its three styles, to <a href="https://github.com/egoist/mygo">MyGo</a> native UI in Go. A folder opens, an envelope unseals, a calendar turns to the next day: each icon moves on hover, and MyGo draws it itself, with no web view. Pick a style, a colour and a size, and copy the Go code. An unofficial port; the icons are MIT licensed.</p>
+        <p id="fork-note">A fork of <a href="https://github.com/yldm-tech/mygo-kubai-icons">yldm-tech/mygo-kubai-icons</a>, which holds the runtime this one grew from. It exists because that repository covered only the layered style, at kubai-icons 0.4.1; this one adds the two-tone and line styles, regenerates all three from 0.37.0, and moves to MyGo v1.0.0-beta.18. <a href="https://github.com/JieSmart/mygo-kubai-icons/blob/main/NOTICE.md">Notice and credits</a>.</p>
         <p><code>go get github.com/JieSmart/mygo-kubai-icons@latest</code></p>
         <p><a href="https://github.com/JieSmart/mygo-kubai-icons">GitHub</a> · <a href="https://pkg.go.dev/github.com/JieSmart/mygo-kubai-icons/kubai">pkg.go.dev</a> · <a href="https://github.com/JieSmart/mygo-kubai-icons/releases">Releases</a></p>
         <p><span id="related">Related</span>: <a href="https://icons.kubai.design/">Kubai Icons</a> · <a href="https://mygo.run/">MyGo</a> · <a href="https://awesomemygo.dev/">Awesome MyGo</a> · <a href="https://ailogo.yldm.ai/">AI Logo</a></p>
@@ -85,8 +85,8 @@
       // The page speaks Chinese to a browser that prefers it, as the gallery does (it follows the same languages through MyGo).
       const zh = /^zh/i.test(navigator.languages?.[0] || navigator.language || "")
       const say = zh
-        ? { tagline: "三套风格共 5,388 个悬停会动的图标，由 MyGo 原生 UI 绘制", about: "把 Kubai Icons 的三套风格共 5,388 个图标搬到 Go 语言的 MyGo 原生 UI：文件夹打开，信封拆开，日历翻到第二天，每个图标悬停时都会动，全部由 MyGo 自己绘制，不用 WebView。可以选风格、颜色和尺寸，复制 Go 代码。非官方移植，图标采用 MIT 协议。", fork: ["这是 ", " 的分支，运行时来自原仓库。另建一份的原因是：原仓库只做了面性一套，停在 kubai-icons 0.4.1；这里补齐双色面性和线性，三套都重新生成到 0.23.1，并对齐 MyGo v0.11.1。完整说明与致谢见 ", "。"], related: "友链", loading: "正在加载图库", starting: "正在启动…", failed: "图库加载失败：", repo: "查看仓库" }
-        : { tagline: "5,388 icons in three styles that move on hover, drawn by MyGo native UI", loading: "Loading the gallery", starting: "Starting…", failed: "The gallery did not load: ", repo: "See the repository" }
+        ? { tagline: "三套风格共 5,654 个悬停会动的图标，由 MyGo 原生 UI 绘制", about: "把 Kubai Icons 的三套风格共 5,654 个图标搬到 Go 语言的 MyGo 原生 UI：文件夹打开，信封拆开，日历翻到第二天，每个图标悬停时都会动，全部由 MyGo 自己绘制，不用 WebView。可以选风格、颜色和尺寸，复制 Go 代码。非官方移植，图标采用 MIT 协议。", fork: ["这是 ", " 的分支，运行时来自原仓库。另建一份的原因是：原仓库只做了面性一套，停在 kubai-icons 0.4.1；这里补齐双色面性和线性，三套都重新生成到 0.37.0，并对齐 MyGo v1.0.0-beta.18。完整说明与致谢见 ", "。"], related: "友链", loading: "正在加载图库", starting: "正在启动…", failed: "图库加载失败：", repo: "查看仓库" }
+        : { tagline: "5,654 icons in three styles that move on hover, drawn by MyGo native UI", loading: "Loading the gallery", starting: "Starting…", failed: "The gallery did not load: ", repo: "See the repository" }
       if (zh) document.documentElement.lang = "zh-CN"
       document.getElementById("tagline").textContent = say.tagline
       if (say.about) document.getElementById("about-text").textContent = say.about

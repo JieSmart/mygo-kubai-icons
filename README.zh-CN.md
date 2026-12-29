@@ -14,11 +14,11 @@
 
 | 风格 | 包 | 数量 | 说明 |
 |---|---|---|---|
-| 面性 | `kubai` | 3,168 | 主色实心、白色标记、带投影，每个基础图标附角标组合版和加斜杠版。31 单位画布。 |
+| 面性 | `kubai` | 3,169 | 主色实心、白色标记、带投影，每个基础图标附角标组合版和加斜杠版。31 单位画布。 |
 | 双色面性 | `duotone` | 822 | 16 单位网格上的实心图标，浅色主体配主色点缀。 |
-| 线性 | `line` | 1,463 | 24 单位网格、SF Symbols 风格的描边图标，四种变体。线宽按所给的值绘制，大于 0 即可，不限档位。 |
+| 线性 | `line` | 1,663 | 24 单位网格、SF Symbols 风格的描边图标，四种变体。线宽按所给的值绘制，大于 0 即可，不限档位。 |
 
-合计 5,453 个图标，全部生成自 [kubai087/kubai-icons](https://github.com/kubai087/kubai-icons) 0.32.0。
+合计 5,654 个图标，全部生成自 [kubai087/kubai-icons](https://github.com/kubai087/kubai-icons) 0.37.0。
 
 ![MyGo 绘制的图标在播放悬停动画](.github/assets/motion.gif)
 
@@ -28,8 +28,8 @@
 
 本仓库是 [yldm-tech/mygo-kubai-icons](https://github.com/yldm-tech/mygo-kubai-icons) 的分支，
 运行时和生成器都来自原仓库。另建一份有三个原因：原仓库只做了面性一套，且停在 kubai-icons 0.4.1
-（2,901 个图标）；这里补齐了双色面性和线性两套（合计 5,453 个），重新生成到 0.32.0，
-并把模块对齐到 MyGo v1.0.0-beta.15。模块路径跟着分支走，`go get` 不会拿到旧的那份。
+（2,901 个图标）；这里补齐了双色面性和线性两套（合计 5,654 个），重新生成到 0.37.0，
+并把模块对齐到 MyGo v1.0.0-beta.18。模块路径跟着分支走，`go get` 不会拿到旧的那份。
 完整说明与致谢见 [NOTICE.md](NOTICE.md)。
 
 ## 安装
@@ -38,7 +38,7 @@
 go get github.com/JieSmart/mygo-kubai-icons@latest
 ```
 
-需要 Go 1.27.3 和 MyGo v1.0.0-beta.15 或更高版本。版本号遵循语义化版本，每个[发布版本](https://github.com/JieSmart/mygo-kubai-icons/releases)都列出了改动。
+需要 Go 1.27.3 和 MyGo v1.0.0-beta.18 或更高版本。版本号遵循语义化版本，每个[发布版本](https://github.com/JieSmart/mygo-kubai-icons/releases)都列出了改动。
 
 ## 用法
 
@@ -179,7 +179,7 @@ MyGo 的 SVG 渲染器不画滤镜，也不画文字，因此：
 
 ```sh
 git clone https://github.com/kubai087/kubai-icons ../kubai-icons
-git -C ../kubai-icons checkout kubai-icons@0.32.0   # 或更新的版本
+git -C ../kubai-icons checkout kubai-icons@0.37.0   # 或更新的版本
 node gen/generate.mjs --upstream ../kubai-icons     # 面性
 node gen/duotone.mjs  --upstream ../kubai-icons     # 双色面性
 node gen/line.mjs     --upstream ../kubai-icons     # 线性

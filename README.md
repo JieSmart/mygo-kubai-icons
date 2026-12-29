@@ -14,11 +14,11 @@ English · [简体中文](README.zh-CN.md)
 
 | Style | Package | Count | What it is |
 |---|---|---|---|
-| Layered | `kubai` | 3,168 | The colour set: the accent at full strength, white marks, a drop shadow, and each base icon's badged and slashed composites. A 31-unit canvas. |
+| Layered | `kubai` | 3,169 | The colour set: the accent at full strength, white marks, a drop shadow, and each base icon's badged and slashed composites. A 31-unit canvas. |
 | Two-tone | `duotone` | 822 | Solid icons on a 16-unit grid: a light body with accents in the primary colour. |
-| Line | `line` | 1,463 | Strokes on a 24-unit grid after SF Symbols, in four variants. The line width is drawn as asked, any value above 0. |
+| Line | `line` | 1,663 | Strokes on a 24-unit grid after SF Symbols, in four variants. The line width is drawn as asked, any value above 0. |
 
-Together that is 5,453 icons, all generated from [kubai087/kubai-icons](https://github.com/kubai087/kubai-icons) 0.32.0.
+Together that is 5,654 icons, all generated from [kubai087/kubai-icons](https://github.com/kubai087/kubai-icons) 0.37.0.
 
 ![Icons playing their hover motion, drawn by MyGo](.github/assets/motion.gif)
 
@@ -29,8 +29,8 @@ This is an unofficial port. Kubai Icons is designed by Kubai087; the icons are M
 This repository is a fork of [yldm-tech/mygo-kubai-icons](https://github.com/yldm-tech/mygo-kubai-icons),
 which is where the runtime and the generators came from. The fork exists for three reasons: the
 original covered only the layered style and stopped at kubai-icons 0.4.1 (2,901 icons), this one
-adds the two-tone and line styles (5,453 icons in all), regenerates them from 0.32.0, and moves the
-module to MyGo v1.0.0-beta.15. The module path follows the fork, so `go get` never resolves to the older
+adds the two-tone and line styles (5,654 icons in all), regenerates them from 0.37.0, and moves the
+module to MyGo v1.0.0-beta.18. The module path follows the fork, so `go get` never resolves to the older
 copy. See [NOTICE.md](NOTICE.md) for the full account and the credits.
 
 ## Install
@@ -39,7 +39,7 @@ copy. See [NOTICE.md](NOTICE.md) for the full account and the credits.
 go get github.com/JieSmart/mygo-kubai-icons@latest
 ```
 
-Requires Go 1.27.3 and MyGo v1.0.0-beta.15 or later. Versions follow semantic versioning, and each [release](https://github.com/JieSmart/mygo-kubai-icons/releases) lists what changed.
+Requires Go 1.27.3 and MyGo v1.0.0-beta.18 or later. Versions follow semantic versioning, and each [release](https://github.com/JieSmart/mygo-kubai-icons/releases) lists what changed.
 
 ## Use
 
@@ -180,7 +180,7 @@ MyGo's SVG renderer draws no filters and no text, so:
 
 ```sh
 git clone https://github.com/kubai087/kubai-icons ../kubai-icons
-git -C ../kubai-icons checkout kubai-icons@0.32.0   # or a newer release
+git -C ../kubai-icons checkout kubai-icons@0.37.0   # or a newer release
 node gen/generate.mjs --upstream ../kubai-icons     # layered
 node gen/duotone.mjs  --upstream ../kubai-icons     # two-tone
 node gen/line.mjs     --upstream ../kubai-icons     # line
