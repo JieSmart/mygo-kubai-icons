@@ -29,7 +29,7 @@ metadata:
 go get github.com/JieSmart/mygo-kubai-icons@latest
 ```
 
-要求 Go 1.27.3 和 MyGo v1.0.0-beta.18 以上，与 `go.mod` 一致。图标数据生成自 kubai-icons 0.37.0。
+要求 Go 1.27.3 和 MyGo v1.0.0-beta.19 以上，与 `go.mod` 一致。图标数据生成自 kubai-icons 0.37.0。
 
 ## 先查，再写
 

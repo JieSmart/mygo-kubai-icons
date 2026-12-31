@@ -3,7 +3,7 @@ module github.com/JieSmart/mygo-kubai-icons
 go 1.27.3
 
 require (
-	github.com/egoist/mygo v1.0.0-beta.18
+	github.com/egoist/mygo v1.0.0-beta.19
 	golang.org/x/image v0.46.0
 )
 

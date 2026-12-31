@@ -30,7 +30,7 @@ This repository is a fork of [yldm-tech/mygo-kubai-icons](https://github.com/yld
 which is where the runtime and the generators came from. The fork exists for three reasons: the
 original covered only the layered style and stopped at kubai-icons 0.4.1 (2,901 icons), this one
 adds the two-tone and line styles (5,654 icons in all), regenerates them from 0.37.0, and moves the
-module to MyGo v1.0.0-beta.18. The module path follows the fork, so `go get` never resolves to the older
+module to MyGo v1.0.0-beta.19. The module path follows the fork, so `go get` never resolves to the older
 copy. See [NOTICE.md](NOTICE.md) for the full account and the credits.
 
 ## Install
@@ -39,7 +39,7 @@ copy. See [NOTICE.md](NOTICE.md) for the full account and the credits.
 go get github.com/JieSmart/mygo-kubai-icons@latest
 ```
 
-Requires Go 1.27.3 and MyGo v1.0.0-beta.18 or later. Versions follow semantic versioning, and each [release](https://github.com/JieSmart/mygo-kubai-icons/releases) lists what changed.
+Requires Go 1.27.3 and MyGo v1.0.0-beta.19 or later. Versions follow semantic versioning, and each [release](https://github.com/JieSmart/mygo-kubai-icons/releases) lists what changed.
 
 ## Use
 

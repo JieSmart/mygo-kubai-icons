@@ -29,7 +29,7 @@
 本仓库是 [yldm-tech/mygo-kubai-icons](https://github.com/yldm-tech/mygo-kubai-icons) 的分支，
 运行时和生成器都来自原仓库。另建一份有三个原因：原仓库只做了面性一套，且停在 kubai-icons 0.4.1
 （2,901 个图标）；这里补齐了双色面性和线性两套（合计 5,654 个），重新生成到 0.37.0，
-并把模块对齐到 MyGo v1.0.0-beta.18。模块路径跟着分支走，`go get` 不会拿到旧的那份。
+并把模块对齐到 MyGo v1.0.0-beta.19。模块路径跟着分支走，`go get` 不会拿到旧的那份。
 完整说明与致谢见 [NOTICE.md](NOTICE.md)。
 
 ## 安装
@@ -38,7 +38,7 @@
 go get github.com/JieSmart/mygo-kubai-icons@latest
 ```
 
-需要 Go 1.27.3 和 MyGo v1.0.0-beta.18 或更高版本。版本号遵循语义化版本，每个[发布版本](https://github.com/JieSmart/mygo-kubai-icons/releases)都列出了改动。
+需要 Go 1.27.3 和 MyGo v1.0.0-beta.19 或更高版本。版本号遵循语义化版本，每个[发布版本](https://github.com/JieSmart/mygo-kubai-icons/releases)都列出了改动。
 
 ## 用法
 
